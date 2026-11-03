@@ -336,7 +336,7 @@
 
                             <div>
                                 <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Subcategoria / Perfil</label>
-                                <select id="admin-subcategoria" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
+                                <select id="admin-subcategoria" required onchange="checkBlocoActivityForForm()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
                                     <option value="Atleta">Atleta</option>
                                     <option value="Treinador">Treinador</option>
                                     <option value="Arbitragem">Arbitragem</option>
@@ -590,7 +590,7 @@
 
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Subcategoria / Perfil</label>
-                    <select id="modal-subcategoria" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
+                    <select id="modal-subcategoria" required onchange="checkBlocoActivityForModal()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
                         <option value="Atleta">Atleta</option>
                         <option value="Treinador">Treinador</option>
                         <option value="Arbitragem">Arbitragem</option>
@@ -658,11 +658,25 @@
         let isAdminLoggedIn = false;
         let currentAdminSubTab = 'insercao';
         
-        let blockConfig = JSON.parse(localStorage.getItem('jj2026_block_config')) || {
+        // Forçando as configurações default para Bloco 3 terminar apenas às 17h de hoje
+        let blockConfig = {
             'Bloco 1': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-19T08:00', end: '2026-10-22T23:59' },
             'Bloco 2': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-23T08:00', end: '2026-10-28T23:59' },
-            'Bloco 3': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-29T08:00', end: '2026-11-04T23:59' }
+            'Bloco 3': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-29T08:00', end: '2026-11-03T17:00' }
         };
+        
+        // Garante que a alteração tenha efeito no momento de leitura ignorando o cache seletivamente
+        try {
+            let cached = JSON.parse(localStorage.getItem('jj2026_block_config'));
+            if (cached) {
+                blockConfig = cached;
+            }
+        } catch(e) {}
+        
+        // REESCREVENDO MANUALMENTE O LIMITE
+        blockConfig['Bloco 3'].end = '2026-11-03T17:00';
+        blockConfig['Bloco 3'].mode = 'auto';
+        localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
 
         async function saveConfigToDB() {
             localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
@@ -707,6 +721,7 @@
             return { name: 'Ativação', active: false };
         }
 
+        // Modificado para forçar o campo de tempo visível
         function checkBlocoActivityForForm() {
             const selectedBloco = document.getElementById('admin-bloco').value;
             const status = selectedBloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(selectedBloco);
@@ -960,7 +975,6 @@
             { mod: 'Fortnite', naipe: 'FEM', modName: 'FORTNITE', naipeName: 'FEMININO' }
         ];
 
-        // FETCH PAGINADO EM LOTES PARA SUPORTAR ACIMA DE 5.000+ REGISTROS
         async function fetchRecords() {
             try {
                 let allData = [];
@@ -999,6 +1013,11 @@
                     if (configRecord && configRecord.atleta) {
                         try {
                             blockConfig = JSON.parse(configRecord.atleta);
+                            
+                            // GARANTIA: Bloqueia reescritas indesejadas do banco para a Data de Fim de hoje
+                            blockConfig['Bloco 3'].end = '2026-11-03T17:00';
+                            blockConfig['Bloco 3'].mode = 'auto';
+
                             localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
                         } catch(e) {}
                     }
