@@ -215,13 +215,8 @@
                         <option value="Fortnite">Fortnite (Pontos)</option>
                     </select>
 
-                    <button onclick="toggleTVMode(false)" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center">
+                    <button onclick="toggleTVMode()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center">
                         <i class="fa-solid fa-tv mr-2"></i>Modo TV
-                    </button>
-
-                    <!-- MODO TV ESPECIAL COMITÊ ORGANIZADOR -->
-                    <button onclick="toggleTVMode(true)" class="px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl shadow-md transition-all flex items-center border border-purple-400">
-                        <i class="fa-solid fa-users-gear mr-2"></i>TV Comitê (02/11)
                     </button>
                 </div>
             </div>
@@ -464,12 +459,12 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">1. Acessos por Modalidade</h4>
+                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">1. Acessos por Modalidade (Inclui Ativação)</h4>
                             <div class="relative h-72 w-full"><canvas id="chartModalidadePura"></canvas></div>
                         </div>
 
                         <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">2. Por Naipe por Modalidade</h4>
+                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">2. Por Naipe por Modalidade (Inclui Ativação)</h4>
                             <div class="relative h-72 w-full"><canvas id="chartNaipePorModalidade"></canvas></div>
                         </div>
 
@@ -658,14 +653,12 @@
         let isAdminLoggedIn = false;
         let currentAdminSubTab = 'insercao';
         
-        // Forçando as configurações default para Bloco 3 terminar apenas às 17h de hoje
         let blockConfig = {
             'Bloco 1': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-19T08:00', end: '2026-10-22T23:59' },
             'Bloco 2': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-23T08:00', end: '2026-10-28T23:59' },
             'Bloco 3': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-29T08:00', end: '2026-11-03T17:00' }
         };
         
-        // Garante que a alteração tenha efeito no momento de leitura ignorando o cache seletivamente
         try {
             let cached = JSON.parse(localStorage.getItem('jj2026_block_config'));
             if (cached) {
@@ -673,7 +666,6 @@
             }
         } catch(e) {}
         
-        // REESCREVENDO MANUALMENTE O LIMITE
         blockConfig['Bloco 3'].end = '2026-11-03T17:00';
         blockConfig['Bloco 3'].mode = 'auto';
         localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
@@ -721,7 +713,6 @@
             return { name: 'Ativação', active: false };
         }
 
-        // Modificado para forçar o campo de tempo visível
         function checkBlocoActivityForForm() {
             const selectedBloco = document.getElementById('admin-bloco').value;
             const status = selectedBloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(selectedBloco);
@@ -964,7 +955,6 @@
         
         let tvModeInterval = null;
         let tvStateIndex = 0;
-        let isComiteTVMode = false;
 
         const tvStatesNormal = [
             { mod: 'Remo', naipe: 'MAS', modName: 'REMO', naipeName: 'MASCULINO' },
@@ -1013,8 +1003,6 @@
                     if (configRecord && configRecord.atleta) {
                         try {
                             blockConfig = JSON.parse(configRecord.atleta);
-                            
-                            // GARANTIA: Bloqueia reescritas indesejadas do banco para a Data de Fim de hoje
                             blockConfig['Bloco 3'].end = '2026-11-03T17:00';
                             blockConfig['Bloco 3'].mode = 'auto';
 
@@ -1315,7 +1303,7 @@
                 document.getElementById('modal-atleta').value = r.atleta || '';
                 document.getElementById('modal-naipe').value = r.naipe || 'MAS';
                 document.getElementById('modal-subcategoria').value = r.subcategoria || 'Atleta';
-                document.getElementById('modal-modalidade').value = r.modalidade && r.modalidade !== 'Presença / Ativação' ? r.modalidade : 'Remo';
+                document.getElementById('modal-modalidade').value = r.modalidade || 'Remo';
                 document.getElementById('modal-bloco').value = r.bloco || getCurrentOrLastActiveBlock().name;
                 
                 handleModalModalidadeChange();
@@ -1376,7 +1364,7 @@
                 }
                 
                 const dtStr = r.created_at ? formatDateTimePtBr(r.created_at) : '--/--/--';
-                const isPresenca = (r.tempo === 'PRESENÇA' || r.modalidade === 'Presença / Ativação' || r.bloco === 'Ativação');
+                const isPresenca = (r.tempo === 'PRESENÇA' || r.bloco === 'Ativação');
 
                 return `
                     <tr class="hover:bg-slate-50 transition-colors">
@@ -1386,7 +1374,7 @@
                         <td class="py-3 px-4 text-slate-600">${r.naipe || '-'}</td>
                         <td class="py-3 px-4 text-slate-600">${r.subcategoria || ''}</td>
                         <td class="py-3 px-4 text-slate-600">${r.bloco || ''}</td>
-                        <td class="py-3 px-4 text-slate-600">${isPresenca ? 'Presença / Ativação' : (r.modalidade || '')}</td>
+                        <td class="py-3 px-4 text-slate-600">${r.modalidade || ''}</td>
                         <td class="py-3 px-4 font-mono font-bold ${r.modalidade === 'Fortnite' ? 'text-purple-600' : (isPresenca ? 'text-cyan-600' : 'text-emerald-600')}">${r.tempo || ''}</td>
                         <td class="py-3 px-4 text-right flex justify-end space-x-1">
                             <button onclick="openEditParticipantModal('${r.id}')" class="text-cob-blue hover:text-cob-cyan p-2" title="Editar"><i class="fa-solid fa-pen"></i></button>
@@ -1467,13 +1455,15 @@
             let modPorBloco = {
                 'Bloco 1': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
                 'Bloco 2': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
-                'Bloco 3': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 }
+                'Bloco 3': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
+                'Ativação': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 }
             };
 
             let naipeModBloco = {
                 'Bloco 1': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
                 'Bloco 2': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
-                'Bloco 3': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } }
+                'Bloco 3': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
+                'Ativação': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } }
             };
 
             records.forEach(r => {
@@ -1489,7 +1479,7 @@
                 let rawNaipe = (r.naipe || 'MAS').toString().toUpperCase();
                 let naipe = (rawNaipe.includes('FEM') || rawNaipe === 'F') ? 'FEM' : 'MAS';
 
-                const isAtivacao = (bloco === 'Ativação' || r.tempo === 'PRESENÇA' || modStr === 'Presença / Ativação');
+                const isAtivacao = (bloco === 'Ativação' || r.tempo === 'PRESENÇA');
 
                 if (!isAtivacao && (bloco === 'Bloco 1' || bloco === 'Bloco 2' || bloco === 'Bloco 3')) {
                     totalDesafio++;
@@ -1499,12 +1489,14 @@
                     if (naipe === 'MAS') totalPresencaMas++; else totalPresencaFem++;
                 }
 
-                if (!isAtivacao && modPuraCount[mod] !== undefined) {
+                if (modPuraCount[mod] !== undefined) {
                     modPuraCount[mod]++;
                     naipePorMod[mod][naipe]++;
-                    if (modPorBloco[bloco]) modPorBloco[bloco][mod]++;
-                    if (naipeModBloco[bloco] && naipeModBloco[bloco][mod]) {
-                        naipeModBloco[bloco][mod][naipe]++;
+                    
+                    const blocoKey = (bloco === 'Bloco 1' || bloco === 'Bloco 2' || bloco === 'Bloco 3') ? bloco : 'Ativação';
+                    if (modPorBloco[blocoKey]) modPorBloco[blocoKey][mod]++;
+                    if (naipeModBloco[blocoKey] && naipeModBloco[blocoKey][mod]) {
+                        naipeModBloco[blocoKey][mod][naipe]++;
                     }
                 }
 
@@ -1544,7 +1536,7 @@
             document.getElementById('kpi-multimodal').innerText = repeticoesExatas;
 
             const mods = ['Remo', 'Ciclismo', 'Fortnite'];
-            const blocks = ['Bloco 1', 'Bloco 2', 'Bloco 3'];
+            const blocks = ['Bloco 1', 'Bloco 2', 'Bloco 3', 'Ativação'];
 
             drawVerticalBarChart('chartModalidadePura', mods, [
                 { label: 'Total de Acessos', data: mods.map(m => modPuraCount[m]), backgroundColor: '#004A80' }
@@ -1617,7 +1609,7 @@
         }
 
         function getLatestRecordsForRanking(recs, sortByPoints) {
-            let filteredValid = recs.filter(r => r.tempo !== 'PRESENÇA' && r.modalidade !== 'Presença / Ativação' && r.tempo);
+            let filteredValid = recs.filter(r => r.tempo !== 'PRESENÇA' && r.tempo);
             
             let bestMap = new Map();
             
@@ -1736,13 +1728,8 @@
 
             let filtered = records.filter(r => r.modalidade === modalidade);
             
-            if (isComiteTVMode) {
-                filtered = filtered.filter(r => r.subcategoria === 'Comitê Organizador');
-                if (naipe !== 'Todos') filtered = filtered.filter(r => r.naipe === naipe);
-            } else {
-                if (bloco !== 'Geral') filtered = filtered.filter(r => r.bloco === bloco);
-                if (naipe !== 'Todos') filtered = filtered.filter(r => r.naipe === naipe);
-            }
+            if (bloco !== 'Geral') filtered = filtered.filter(r => r.bloco === bloco);
+            if (naipe !== 'Todos') filtered = filtered.filter(r => r.naipe === naipe);
 
             let latestList = getLatestRecordsForRanking(filtered, modalidade === 'Fortnite');
 
@@ -1775,9 +1762,7 @@
             tbody.innerHTML = htmlRows.join('');
         }
 
-        function toggleTVMode(isComite = false) {
-            isComiteTVMode = isComite;
-
+        function toggleTVMode() {
             const header = document.getElementById('main-header');
             const footer = document.getElementById('main-footer');
             const rankingHeader = document.getElementById('ranking-header');
@@ -1809,7 +1794,6 @@
                 clearInterval(tvModeInterval);
                 tvModeInterval = null;
             }
-            isComiteTVMode = false;
 
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(e => {});
@@ -1857,20 +1841,14 @@
             document.getElementById('filter-modalidade').value = state.mod;
             document.getElementById('filter-naipe').value = state.naipe;
 
-            if (isComiteTVMode) {
-                document.getElementById('filter-bloco').value = "Geral";
-                document.getElementById('tv-subtitle').innerText = "DESTAQUE ESPECIAL (02/11/2026)";
-                document.getElementById('tv-badge').innerText = "PARTICIPAÇÃO DA ORGANIZAÇÃO";
+            if (activeBlockInfo.active) {
+                document.getElementById('filter-bloco').value = activeBlockInfo.name;
+                document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - " + activeBlockInfo.name.toUpperCase();
             } else {
-                if (activeBlockInfo.active) {
-                    document.getElementById('filter-bloco').value = activeBlockInfo.name;
-                    document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - " + activeBlockInfo.name.toUpperCase();
-                } else {
-                    document.getElementById('filter-bloco').value = "Geral";
-                    document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - RANKING GERAL";
-                }
-                document.getElementById('tv-badge').innerText = "RANKING OFICIAL ATUALIZADO";
+                document.getElementById('filter-bloco').value = "Geral";
+                document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - RANKING GERAL";
             }
+            document.getElementById('tv-badge').innerText = "RANKING OFICIAL ATUALIZADO";
             
             document.getElementById('tv-title-mod').innerText = state.modName;
             document.getElementById('tv-title-naipe').innerText = state.naipeName;
