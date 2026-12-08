@@ -1,1881 +1,902 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desafio Virtual | Jogos da Juventude 2026</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <!-- Biblioteca Leitor de Código de Barras / QR Code -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    
-    <!-- Chart.js e Plugin ChartDataLabels -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
-    
-    <!-- jsPDF para Exportação de Relatórios -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cob: {
-                            dark: '#002B49',
-                            DEFAULT: '#004A80',
-                            blue: '#0066CC',
-                            cyan: '#0099FF',
-                            green: '#00A859',
-                            gold: '#FFB81C',
-                            surface: '#FFFFFF',
-                            light: '#F4F7FB'
-                        }
-                    },
-                    animation: {
-                        fadeIn: 'fadeIn 0.15s ease-in-out',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0' },
-                            '100%': { opacity: '1' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafios Virtuais | CVB</title>
+<meta name="description" content="Desafios Virtuais: rankings oficiais de remo, ciclismo, corrida e e-sports organizados pela CVB.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { cob: { dark:'#002B49', DEFAULT:'#004A80', blue:'#0066CC', cyan:'#0099FF', green:'#00A859', gold:'#FFB81C', light:'#F4F7FB' } },
+  animation: { fadeIn: 'fadeIn .15s ease-in-out' },
+  keyframes: { fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } } }
+} } };
+</script>
+<style>
+  :root { --acc: #004A80; }
+  .acc-bg { background: var(--acc); }
+  .acc-text { color: var(--acc); }
+  .acc-border { border-color: var(--acc); }
+  .inp { width:100%; background:#f8fafc; border:1px solid #cbd5e1; border-radius:.75rem; padding:.7rem 1rem; color:#0f172a; }
+  .inp:focus { outline:none; border-color:#0066CC; background:#fff; }
+  .lbl { display:block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#475569; margin-bottom:.35rem; }
+  .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.6rem 1.1rem; border-radius:.75rem; font-weight:700; font-size:.875rem; transition:all .15s; }
+  .btn-pri { background:#002B49; color:#fff; } .btn-pri:hover { background:#004A80; }
+  .btn-sec { background:#fff; color:#334155; border:1px solid #cbd5e1; } .btn-sec:hover { background:#f1f5f9; }
+  .btn-red { background:#fee2e2; color:#b91c1c; } .btn-red:hover { background:#fecaca; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:1.5rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .tab-on { background:#002B49; color:#fff; box-shadow:0 4px 10px rgba(0,43,73,.2); }
+  .tab-off { color:#475569; } .tab-off:hover { background:#f1f5f9; color:#002B49; }
+  body.tv #main-header, body.tv #main-footer, body.tv .no-tv { display:none !important; }
+  body.tv #main-container { max-width:100%; padding:.5rem; }
+  body.tv #tv-head { display:flex !important; }
+  body.tv #ranking-table td { padding-top:1.1rem; padding-bottom:1.1rem; font-size:1.35rem; }
+  body.tv #ranking-table th { font-size:1rem; }
+</style>
 </head>
-<body class="bg-cob-light text-slate-800 min-h-screen flex flex-col font-sans selection:bg-cob-cyan selection:text-white">
+<body class="bg-cob-light text-slate-800 min-h-screen flex flex-col font-sans">
 
-    <!-- Header / Navbar -->
-    <header id="main-header" class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center h-full py-2">
-                <img src="logojj.png" alt="Logo Jogos da Juventude" class="h-16 w-auto object-contain" onerror="this.onerror=null; this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';">
-                <div id="logo-fallback" style="display:none;" class="h-14 w-14 rounded-xl bg-gradient-to-tr from-cob-blue to-cob-cyan items-center justify-center text-white font-black text-xl shadow-sm">JJ</div>
-            </div>
-            
-            <nav class="hidden md:flex items-center space-x-2">
-                <button onclick="switchTab('home')" id="nav-home" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-cob-dark text-white shadow-md">
-                    <i class="fa-solid fa-house mr-2"></i>Início
-                </button>
-                <button onclick="switchTab('rankings')" id="nav-rankings" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-cob-dark hover:bg-slate-100">
-                    <i class="fa-solid fa-trophy mr-2"></i>RANKING
-                </button>
-                <button onclick="switchTab('admin')" id="nav-admin" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-cob-dark hover:bg-slate-100">
-                    <i class="fa-solid fa-shield-halved mr-2"></i>Painel Técnico (Admin)
-                </button>
-            </nav>
+<header id="main-header" class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <a href="#/" class="flex items-center gap-3 min-w-0">
+      <img id="brand-logo" src="" alt="" class="h-14 w-auto object-contain hidden">
+      <div id="brand-mark" class="h-12 w-12 rounded-xl bg-gradient-to-tr from-cob-blue to-cob-cyan flex items-center justify-center text-white font-black text-lg shadow-sm">DV</div>
+      <div class="leading-tight min-w-0">
+        <div id="brand-title" class="font-black text-cob-dark tracking-tight truncate">DESAFIOS VIRTUAIS</div>
+        <div id="brand-sub" class="text-xs text-slate-500 font-semibold truncate">Competições Virtuais Brasileiras</div>
+      </div>
+    </a>
+    <nav class="flex items-center gap-1 sm:gap-2">
+      <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Desafios</span></a>
+      <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline">Admin</span></a>
+    </nav>
+  </div>
+</header>
 
-            <div class="md:hidden flex items-center">
-                <button onclick="toggleMobileMenu()" class="text-slate-700 hover:text-black p-2">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-            </div>
-        </div>
+<main id="main-container" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-2 shadow-lg">
-            <button onclick="switchTab('home'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold bg-cob-dark text-white">Início</button>
-            <button onclick="switchTab('rankings'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">RANKING</button>
-            <button onclick="switchTab('admin'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">Painel Técnico (Admin)</button>
-        </div>
-    </header>
+  <!-- LISTA DE DESAFIOS -->
+  <section id="view-home" class="space-y-8 animate-fadeIn hidden">
+    <div class="relative bg-gradient-to-br from-cob-dark via-[#00385e] to-cob-blue rounded-3xl p-8 md:p-12 overflow-hidden shadow-xl text-white">
+      <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-cob-cyan/10 rounded-full blur-3xl"></div>
+      <div class="relative z-10 space-y-4 max-w-3xl">
+        <span class="inline-block text-xs font-black tracking-[.2em] bg-white/10 px-3 py-1 rounded-full">CVB · COMPETIÇÕES VIRTUAIS BRASILEIRAS</span>
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-tight">DESAFIOS <span class="text-cob-gold">VIRTUAIS</span></h1>
+        <p class="text-slate-200 text-lg">Remo, ciclismo, corrida e e-sports em simuladores. Escolha um desafio para ver o ranking oficial atualizado ao vivo.</p>
+      </div>
+    </div>
+    <div id="desafios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
 
-    <!-- Main Content Container -->
-    <main id="main-container" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-150">
+  <!-- PÁGINA DO DESAFIO -->
+  <section id="view-desafio" class="space-y-8 animate-fadeIn hidden">
+    <div id="d-hero" class="no-tv relative rounded-3xl p-8 md:p-10 overflow-hidden shadow-xl text-white"></div>
+    <div id="d-mods" class="no-tv grid grid-cols-1 md:grid-cols-3 gap-6"></div>
 
-        <!-- TAB: INÍCIO -->
-        <section id="tab-home" class="space-y-8 animate-fadeIn">
-            <div class="relative bg-gradient-to-br from-cob-dark via-[#00385e] to-cob-blue rounded-3xl border border-slate-200 p-8 md:p-12 overflow-hidden shadow-xl text-white">
-                <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-cob-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute top-0 left-1/4 w-72 h-72 bg-cob-green/10 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
-                    <div class="md:col-span-7 space-y-6">
-                        <h2 class="text-4xl sm:text-5xl font-black tracking-tight leading-tight">
-                            DESAFIO VIRTUAL <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-emerald-300 to-amber-300">JOGOS DA JUVENTUDE 2026</span>
-                        </h2>
-                        <div class="flex flex-wrap gap-4 pt-2">
-                            <button onclick="switchTab('rankings')" class="px-6 py-3.5 bg-white text-cob-dark hover:bg-slate-100 font-bold rounded-xl shadow-lg transition-all flex items-center space-x-2">
-                                <i class="fa-solid fa-trophy text-cob-blue"></i>
-                                <span>Ver Rankings Oficiais</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="md:col-span-5 flex justify-center">
-                        <div class="relative w-full max-w-xs h-72 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center p-6 shadow-2xl overflow-hidden group">
-                            <img src="mascote.png" alt="Mascote Jogos da Juventude 2026" class="w-full h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.style.display='none'; document.getElementById('mascote-fallback').style.display='flex';">
-                            <div id="mascote-fallback" style="display:none;" class="flex-col items-center justify-center text-center space-y-3">
-                                <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-cob-gold to-amber-500 flex items-center justify-center shadow-lg text-slate-950 text-3xl font-black">
-                                    <i class="fa-solid fa-medal"></i>
-                                </div>
-                                <span class="text-sm font-bold text-white tracking-wide">Mascote Oficial 2026</span>
-                                <span class="text-xs text-slate-200">Jogos da Juventude Foz</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div onclick="goToRankingModalidade('Remo')" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-md hover:border-cob-cyan hover:shadow-xl hover:scale-[1.02] cursor-pointer transition-all group">
-                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-cob-blue flex items-center justify-center overflow-hidden border border-blue-100 group-hover:scale-110 transition-transform">
-                            <img src="removirtual.png" alt="Remo Virtual" class="w-full h-full object-contain p-1" onerror="this.onerror=null; this.style.display='none'; document.getElementById('remo-fallback').style.display='flex';">
-                            <div id="remo-fallback" style="display:none;" class="w-full h-full items-center justify-center text-cob-blue"><i class="fa-solid fa-water"></i></div>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-900 flex items-center justify-between">
-                            <span>Remo (500m)</span>
-                            <i class="fa-solid fa-arrow-right text-xs text-cob-blue group-hover:translate-x-1 transition-transform"></i>
-                        </h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">
-                            Prova de <strong class="text-slate-900">500m</strong> no aplicativo <strong class="text-cob-blue">EXR</strong> utilizando o remoergômetro.
-                        </p>
-                    </div>
-
-                    <div onclick="goToRankingModalidade('Ciclismo')" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-md hover:border-cob-cyan hover:shadow-xl hover:scale-[1.02] cursor-pointer transition-all group">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-cob-green flex items-center justify-center overflow-hidden border border-emerald-100 group-hover:scale-110 transition-transform">
-                            <img src="ciclismovirtual.png" alt="Ciclismo Virtual" class="w-full h-full object-contain p-1" onerror="this.onerror=null; this.style.display='none'; document.getElementById('ciclismo-fallback').style.display='flex';">
-                            <div id="ciclismo-fallback" style="display:none;" class="w-full h-full items-center justify-center text-cob-green"><i class="fa-solid fa-bicycle"></i></div>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-900 flex items-center justify-between">
-                            <span>Ciclismo (Sprint 300m)</span>
-                            <i class="fa-solid fa-arrow-right text-xs text-cob-blue group-hover:translate-x-1 transition-transform"></i>
-                        </h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">
-                            Sprint de <strong class="text-slate-900">300m</strong> no percurso dos Jogos Olímpicos Rio 2016 através do aplicativo <strong class="text-cob-blue">Rouvy</strong> e utilizando a smart bike <strong class="text-cob-green">Zwift Ride</strong>.
-                        </p>
-                    </div>
-
-                    <div onclick="goToRankingModalidade('Fortnite')" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-md hover:border-cob-cyan hover:shadow-xl hover:scale-[1.02] cursor-pointer transition-all group">
-                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center overflow-hidden border border-purple-100 group-hover:scale-110 transition-transform">
-                            <img src="bambagamer.png" alt="Fortnite Virtual" class="w-full h-full object-cover rounded-xl" onerror="this.onerror=null; this.style.display='none'; document.getElementById('fortnite-fallback').style.display='flex';">
-                            <div id="fortnite-fallback" style="display:none;" class="w-full h-full items-center justify-center text-purple-600"><i class="fa-solid fa-gamepad"></i></div>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-900 flex items-center justify-between">
-                            <span>Fortnite (Pontos)</span>
-                            <i class="fa-solid fa-arrow-right text-xs text-cob-blue group-hover:translate-x-1 transition-transform"></i>
-                        </h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">
-                            Competição de <strong class="text-slate-900">Fortnite</strong> aberta ao público com classificação baseada em <strong class="text-purple-600">Pontuação Oficial</strong>.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB: RANKING -->
-        <section id="tab-rankings" class="space-y-6 hidden animate-fadeIn">
-            <div id="tv-title-display" class="hidden bg-cob-dark text-white p-6 md:p-8 rounded-3xl shadow-xl border-b-4 border-cob-cyan overflow-hidden">
-                <div class="flex items-center justify-between w-full min-h-[140px]">
-                    <div class="w-1/4 flex justify-start items-center">
-                        <img src="logojjwhite.png" alt="Logo Jogos da Juventude" class="h-28 md:h-40 lg:h-48 w-auto object-contain drop-shadow-2xl transform origin-left hover:scale-105 transition-transform" onerror="this.style.display='none'">
-                    </div>
-                    <div class="w-2/4 text-center px-4 flex flex-col justify-center items-center">
-                        <span class="text-cob-cyan font-black tracking-[0.3em] text-sm md:text-lg lg:text-xl uppercase block mb-1 drop-shadow-sm" id="tv-subtitle">DESAFIO VIRTUAL</span>
-                        <h2 class="text-3xl md:text-4xl lg:text-5xl font-black tracking-widest uppercase drop-shadow-md leading-none mb-1" id="tv-title-mod">MODALIDADE</h2>
-                        <h3 class="text-2xl md:text-3xl lg:text-4xl font-black tracking-widest uppercase drop-shadow-md leading-tight mb-2" id="tv-title-naipe">NAIPE</h3>
-                        <p class="text-cob-gold font-bold text-sm md:text-lg tracking-widest drop-shadow-sm mb-1" id="tv-badge">RANKING OFICIAL ATUALIZADO</p>
-                        <p class="text-white text-xs md:text-sm tracking-widest font-semibold drop-shadow-sm">www.desafiovirtualjj.com.br</p>
-                    </div>
-                    <div class="w-1/4 flex justify-end items-center">
-                        <img src="mascote.png" alt="Mascote" class="h-24 md:h-36 lg:h-44 w-auto object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.4)]" onerror="this.style.display='none'">
-                    </div>
-                </div>
-            </div>
-
-            <div id="ranking-header" class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 p-6 rounded-2xl shadow-md">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-900">Ranking Oficial</h2>
-                    <p class="text-sm text-slate-500">Consulte os melhores tempos e pontos de cada participante (último registrado).</p>
-                </div>
-                
-                <div class="flex flex-wrap items-center gap-3">
-                    <select id="filter-bloco" onchange="renderLeaderboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-cob-blue">
-                        <option value="Geral">Ranking Geral (Todos os Blocos)</option>
-                        <option value="Bloco 1">Bloco 1</option>
-                        <option value="Bloco 2">Bloco 2</option>
-                        <option value="Bloco 3">Bloco 3</option>
-                    </select>
-
-                    <select id="filter-naipe" onchange="renderLeaderboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-cob-blue">
-                        <option value="Todos">Todos os Naipes</option>
-                        <option value="MAS">Masculino (MAS)</option>
-                        <option value="FEM">Feminino (FEM)</option>
-                    </select>
-
-                    <select id="filter-modalidade" onchange="renderLeaderboard()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-cob-blue">
-                        <option value="Remo">Remo (500m)</option>
-                        <option value="Ciclismo">Ciclismo (Sprint 300m)</option>
-                        <option value="Fortnite">Fortnite (Pontos)</option>
-                    </select>
-
-                    <button onclick="toggleTVMode()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center">
-                        <i class="fa-solid fa-tv mr-2"></i>Modo TV
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xl">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
-                                <th class="py-4 px-6 text-center w-16">Pos</th>
-                                <th class="py-4 px-6">Nome Completo</th>
-                                <th class="py-4 px-6">Naipe</th>
-                                <th class="py-4 px-6">Perfil</th>
-                                <th class="py-4 px-6">Bloco</th>
-                                <th id="th-resultado" class="py-4 px-6 text-right">Tempo Oficial</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB: PAINEL TÉCNICO (ADMIN) -->
-        <section id="tab-admin" class="space-y-6 hidden animate-fadeIn">
-            <div id="admin-login-screen" class="max-w-md mx-auto bg-white border border-slate-200 p-8 rounded-3xl shadow-xl space-y-6">
-                <div class="text-center space-y-2">
-                    <div class="w-16 h-16 bg-blue-50 text-cob-blue rounded-2xl mx-auto flex items-center justify-center text-2xl border border-blue-100">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <h3 class="text-2xl font-black text-slate-900">Acesso Restrito</h3>
-                    <p class="text-sm text-slate-500">Insira a senha técnica para gerenciar os registros.</p>
-                </div>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Senha do Painel</label>
-                        <input type="password" id="admin-pin-input" placeholder="Digite a senha" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-cob-blue">
-                    </div>
-                    <button onclick="handleAdminLogin()" class="w-full py-3 bg-cob-dark hover:bg-cob-blue text-white font-bold rounded-xl shadow-md transition-all">
-                        Entrar no Painel
-                    </button>
-                    <p id="login-error" class="text-red-600 text-xs text-center hidden">Senha incorreta. Tente novamente.</p>
-                </div>
-            </div>
-
-            <div id="admin-panel-content" class="space-y-8 hidden">
-                <div class="flex items-center justify-between bg-white border border-slate-200 p-6 rounded-2xl shadow-md">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-cob-green flex items-center justify-center border border-emerald-100">
-                            <i class="fa-solid fa-user-gear"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">Painel da Equipe Técnica</h3>
-                            <p class="text-xs text-slate-500">Gerenciamento de tempos, presença e estatísticas gerais.</p>
-                        </div>
-                    </div>
-                    <button onclick="handleAdminLogout()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-all border border-slate-200">
-                        <i class="fa-solid fa-right-from-bracket mr-2"></i>Sair
-                    </button>
-                </div>
-
-                <!-- SUB-ABAS DO PAINEL ADMIN -->
-                <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
-                    <button onclick="switchAdminSubTab('insercao')" id="subnav-insercao" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cob-dark text-white shadow-md">
-                        <i class="fa-solid fa-pen-to-square mr-2"></i>Inserção de Resultados & Presença
-                    </button>
-                    <button onclick="switchAdminSubTab('registros')" id="subnav-registros" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
-                        <i class="fa-solid fa-table-list mr-2"></i>Registros Cadastrados
-                    </button>
-                    <button onclick="switchAdminSubTab('dashboard')" id="subnav-dashboard" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
-                        <i class="fa-solid fa-chart-pie mr-2"></i>Dashboard & Estatísticas
-                    </button>
-                </div>
-
-                <!-- SUB-ABA 1: INSERÇÃO -->
-                <div id="subtab-insercao" class="space-y-8 animate-fadeIn">
-                    <div id="admin-blocks-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
-
-                    <div class="bg-white border border-slate-200 p-8 rounded-3xl shadow-md space-y-6 relative" id="form-container">
-                        <h4 class="text-xl font-black text-slate-900 flex items-center space-x-2">
-                            <i class="fa-solid fa-stopwatch text-cob-blue"></i>
-                            <span id="form-title">Registrar Resultado Oficial ou Check-in Presença</span>
-                        </h4>
-
-                        <form id="time-entry-form" onsubmit="submitTimeRecord(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <input type="hidden" id="admin-edit-id" value="">
-
-                            <div class="lg:col-span-2 xl:col-span-1">
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">CREDENCIAL <span class="text-slate-400 font-normal lowercase">(00000000-0)</span></label>
-                                <div class="flex space-x-2">
-                                    <input type="text" id="admin-credencial" placeholder="Ler código ou digitar" oninput="formatCredencialInput(this)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                                    <button type="button" onclick="openScannerModal()" class="bg-cob-dark hover:bg-cob-blue text-white px-5 rounded-xl shadow-md transition-all flex items-center justify-center border-none cursor-pointer" title="Escanear com Câmera">
-                                        <i class="fa-solid fa-qrcode text-xl"></i>
-                                    </button>
-                                </div>
-                                <span class="text-xs text-slate-500 mt-1 block">Busca automática por leitura ou digitação.</span>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nome Completo</label>
-                                <input type="text" id="admin-atleta" required placeholder="NOME DO PARTICIPANTE" oninput="this.value = this.value.toUpperCase()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 uppercase focus:outline-none focus:border-cob-blue">
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Naipe</label>
-                                <select id="admin-naipe" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                                    <option value="MAS">Masculino (MAS)</option>
-                                    <option value="FEM">Feminino (FEM)</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Subcategoria / Perfil</label>
-                                <select id="admin-subcategoria" required onchange="checkBlocoActivityForForm()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                                    <option value="Atleta">Atleta</option>
-                                    <option value="Treinador">Treinador</option>
-                                    <option value="Arbitragem">Arbitragem</option>
-                                    <option value="Comitê Organizador">Comitê Organizador</option>
-                                    <option value="Público Geral">Público Geral</option>
-                                </select>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Modalidade / Tipo</label>
-                                <select id="admin-modalidade" required onchange="handleModalidadeChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                                    <option value="Remo">Remo (500m)</option>
-                                    <option value="Ciclismo">Ciclismo (Sprint 300m)</option>
-                                    <option value="Fortnite">Fortnite (Pontos)</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Bloco Associado</label>
-                                <select id="admin-bloco" required onchange="checkBlocoActivityForForm()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-bold bg-slate-50">
-                                    <option value="Bloco 1">Bloco 1</option>
-                                    <option value="Bloco 2">Bloco 2</option>
-                                    <option value="Bloco 3">Bloco 3</option>
-                                    <option value="Ativação">Ativação</option>
-                                </select>
-                            </div>
-
-                            <div id="container-tempo-pontos">
-                                <label id="label-tempo-pontos" class="block text-xs font-bold uppercase text-slate-600 mb-2">Tempo (HH:MM:SS)</label>
-                                <input type="text" id="admin-tempo" placeholder="00:00:00" oninput="formatInputData(this)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-mono text-lg focus:outline-none focus:border-cob-blue">
-                            </div>
-
-                            <div class="lg:col-span-2 xl:col-span-3 flex items-end justify-end space-x-3 mt-2">
-                                <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden px-6 py-3.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-all">
-                                    Cancelar Edição
-                                </button>
-                                <button type="submit" id="btn-save-record" class="px-8 py-3.5 bg-cob-dark hover:bg-cob-blue text-white font-bold rounded-xl shadow-md transition-all flex items-center space-x-2">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Salvar Registro / Check-in</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- SUB-ABA 2: REGISTROS CADASTRADOS -->
-                <div id="subtab-registros" class="space-y-6 hidden animate-fadeIn">
-                    <div class="bg-white border border-slate-200 p-8 rounded-3xl shadow-md space-y-6">
-                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <h4 class="text-xl font-black text-slate-900">Registros Cadastrados</h4>
-                            <div class="w-full sm:w-72 relative">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
-                                <input type="text" id="admin-search-input" oninput="renderAdminRecords()" placeholder="Buscar nome ou credencial..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-cob-blue shadow-sm">
-                            </div>
-                        </div>
-                        
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
-                                        <th class="py-3 px-4">Data / Hora Escaneada</th>
-                                        <th class="py-3 px-4">Credencial</th>
-                                        <th class="py-3 px-4">Nome Completo</th>
-                                        <th class="py-3 px-4">Naipe</th>
-                                        <th class="py-3 px-4">Perfil</th>
-                                        <th class="py-3 px-4">Bloco</th>
-                                        <th class="py-3 px-4">Modalidade</th>
-                                        <th class="py-3 px-4">Tempo / Pontos</th>
-                                        <th class="py-3 px-4 text-right">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="admin-records-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SUB-ABA 3: DASHBOARD E ESTATÍSTICAS ISOLADAS -->
-                <div id="subtab-dashboard" class="space-y-6 hidden animate-fadeIn">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <h3 class="text-2xl font-black text-slate-900 flex items-center"><i class="fa-solid fa-chart-bar text-cob-blue mr-3"></i> Dashboard Estatístico Consolidado</h3>
-                        <button onclick="exportDashboardPDF()" class="px-5 py-2.5 bg-cob-blue hover:bg-cob-dark text-white font-bold rounded-xl shadow-md transition-all flex items-center space-x-2">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span>Gerar Relatório em PDF</span>
-                        </button>
-                    </div>
-                    
-                    <!-- CARDS DE MÉTRICAS EXATAS SOLICITADAS -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 w-16 h-16 bg-cob-blue/10 rounded-full"></div>
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 z-10">PARTICIPANTES</p>
-                            <h2 class="text-3xl font-black text-cob-blue z-10" id="kpi-total-interacoes">0</h2>
-                            <p class="text-[10px] text-slate-500 mt-2 font-semibold z-10" id="kpi-interacoes-naipe">MAS: 0 | FEM: 0</p>
-                        </div>
-                        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 w-16 h-16 bg-amber-500/10 rounded-full"></div>
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 z-10">DESAFIO VIRTUAL</p>
-                            <h2 class="text-3xl font-black text-amber-600 z-10" id="kpi-total-desafio">0</h2>
-                            <p class="text-[10px] text-slate-500 mt-2 font-semibold z-10" id="kpi-desafio-naipe">MAS: 0 | FEM: 0</p>
-                        </div>
-                        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 w-16 h-16 bg-cyan-500/10 rounded-full"></div>
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 z-10">ATIVAÇÃO</p>
-                            <h2 class="text-3xl font-black text-cyan-600 z-10" id="kpi-total-presenca">0</h2>
-                            <p class="text-[10px] text-slate-500 mt-2 font-semibold z-10" id="kpi-presenca-naipe">MAS: 0 | FEM: 0</p>
-                        </div>
-                        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-500/10 rounded-full"></div>
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 z-10">PARTICIPANTES ÚNICOS</p>
-                            <h2 class="text-3xl font-black text-cob-green z-10" id="kpi-unicos">0</h2>
-                            <p class="text-[10px] text-slate-500 mt-2 font-semibold z-10" id="kpi-unicos-naipe">MAS: 0 | FEM: 0</p>
-                        </div>
-                        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 w-16 h-16 bg-purple-500/10 rounded-full"></div>
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 z-10">REPETIÇÕES</p>
-                            <h2 class="text-3xl font-black text-purple-600 z-10" id="kpi-multimodal">0</h2>
-                            <p class="text-[10px] text-purple-600 mt-2 font-semibold z-10">Participações Extras</p>
-                        </div>
-                    </div>
-
-                    <h4 class="text-xl font-bold text-slate-800 mt-10 mb-4 border-b border-slate-200 pb-2 flex items-center">
-                        <i class="fa-solid fa-chart-column text-cob-blue mr-2"></i> Gráficos Analíticos Detalhados (Barras Verticais Lado a Lado)
-                    </h4>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">1. Acessos por Modalidade (Inclui Ativação)</h4>
-                            <div class="relative h-72 w-full"><canvas id="chartModalidadePura"></canvas></div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">2. Por Naipe por Modalidade (Inclui Ativação)</h4>
-                            <div class="relative h-72 w-full"><canvas id="chartNaipePorModalidade"></canvas></div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">3. Por Modalidade por Bloco</h4>
-                            <div class="relative h-72 w-full"><canvas id="chartModalidadePorBloco"></canvas></div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">4. Por Naipe, por Modalidade, por Bloco</h4>
-                            <div class="relative h-72 w-full"><canvas id="chartNaipeModBloco"></canvas></div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 p-4 md:p-6 rounded-2xl shadow-sm flex flex-col md:col-span-2">
-                            <h4 class="text-sm md:text-base font-bold text-slate-800 text-center mb-2">Distribuição de Participantes por Perfil (Subcategoria) e Naipe</h4>
-                            <div class="relative h-72 md:h-80 w-full"><canvas id="chartPerfisNaipe"></canvas></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-r from-cob-dark to-cob-blue p-8 rounded-3xl shadow-lg text-white mt-8">
-                        <h4 class="text-xl font-black mb-2"><i class="fa-solid fa-file-pdf mr-2"></i> Relatórios Oficiais (PDF)</h4>
-                        <p class="text-sm text-white/80 mb-6">Gere listas formatadas automaticamente. O sistema filtra os atletas únicos evitando duplicidade nas primeiras posições de uma mesma prova.</p>
-                        
-                        <div class="flex flex-col sm:flex-row gap-4">
-                            <button onclick="exportFirstPlacesPDF()" class="flex-1 bg-white text-cob-dark hover:bg-slate-100 py-4 px-6 rounded-xl font-bold shadow-md transition-all flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-medal text-cob-gold text-lg"></i>
-                                <span>Exportar Campeões (1º Lugar)</span>
-                            </button>
-                            <button onclick="exportTop3OverallPDF()" class="flex-1 bg-white text-cob-dark hover:bg-slate-100 py-4 px-6 rounded-xl font-bold shadow-md transition-all flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-trophy text-cob-cyan text-lg"></i>
-                                <span>Exportar Top 3 Geral</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer id="main-footer" class="bg-white border-t border-slate-200 py-8 mt-16 text-slate-600">
-        <div class="max-w-7xl mx-auto px-4 text-center text-sm space-y-2">
-            <p>Desafio Virtual | Jogos da Juventude 2026.</p>
-            <p class="text-xs text-slate-400">Sistema oficial de cronometragem e apuração técnica.</p>
-        </div>
-    </footer>
-
-    <button id="btn-exit-tv" onclick="exitTVMode()" class="hidden fixed bottom-4 right-4 z-[9999] bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-2xl text-sm font-bold transition-all items-center">
-        <i class="fa-solid fa-xmark mr-2"></i>Sair do Modo TV
-    </button>
-
-    <!-- Modal Padrão -->
-    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 max-w-sm w-full p-6 rounded-3xl shadow-2xl text-center space-y-4">
-            <div id="modal-icon" class="w-14 h-14 rounded-full bg-emerald-50 text-cob-green flex items-center justify-center mx-auto text-2xl border border-emerald-100">
-                <i class="fa-solid fa-check"></i>
-            </div>
-            <h4 id="modal-title" class="text-lg font-bold text-slate-900">Sucesso</h4>
-            <p id="modal-message" class="text-sm text-slate-600">Mensagem aqui</p>
-            <button onclick="closeModal()" class="w-full py-2.5 bg-cob-dark hover:bg-cob-blue text-white font-bold rounded-xl text-sm transition-all">Entendido</button>
-        </div>
+    <div id="tv-head" class="hidden items-center justify-between gap-6 rounded-3xl p-6 text-white acc-bg">
+      <img id="tv-logo" src="" alt="" class="h-20 w-auto object-contain">
+      <div class="text-center flex-1">
+        <div id="tv-sub" class="text-sm font-black tracking-[.25em] opacity-80">DESAFIO VIRTUAL</div>
+        <div id="tv-mod" class="text-5xl font-black tracking-tight">MODALIDADE</div>
+        <div id="tv-naipe" class="text-2xl font-bold text-cob-gold">NAIPE</div>
+      </div>
+      <img id="tv-img" src="" alt="" class="h-24 w-auto object-contain">
     </div>
 
-    <!-- Modal Editar Datas Bloco -->
-    <div id="edit-dates-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9998] hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 max-w-sm w-full p-6 rounded-3xl shadow-2xl space-y-4">
-            <div class="flex justify-between items-center">
-                <h4 id="edit-modal-title" class="text-lg font-bold text-slate-900">Editar Datas</h4>
-                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <div class="space-y-3">
-                <input type="hidden" id="edit-block-name">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Início</label>
-                    <input type="datetime-local" id="edit-start-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-slate-900 focus:outline-none focus:border-cob-blue">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Término</label>
-                    <input type="datetime-local" id="edit-end-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-slate-900 focus:outline-none focus:border-cob-blue">
-                </div>
-                <button onclick="saveBlockDates()" class="w-full py-2.5 bg-cob-dark hover:bg-cob-blue text-white font-bold rounded-xl text-sm transition-all">Salvar Configuração (Global)</button>
-            </div>
+    <div id="ranking-block" class="space-y-4">
+      <div class="no-tv flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-cob-dark">Ranking Oficial</h2>
+          <p class="text-sm text-slate-500">Melhor resultado de cada participante, atualizado em tempo real.</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="f-mod" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
+          <select id="f-naipe" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
+          <select id="f-bloco" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
+          <select id="f-perfil" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
+          <button class="btn btn-pri" onclick="startTV()"><i class="fa-solid fa-tv"></i>Modo TV</button>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table id="ranking-table" class="w-full text-left">
+            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr><th class="py-3 px-4 text-center w-20">Pos</th><th class="py-3 px-4">Nome</th><th class="py-3 px-4">Naipe</th><th class="py-3 px-4">Perfil</th><th class="py-3 px-4">Bloco</th><th id="th-res" class="py-3 px-4 text-right">Resultado</th></tr>
+            </thead>
+            <tbody id="ranking-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" class="space-y-6 animate-fadeIn hidden">
+    <!-- login -->
+    <div id="admin-login" class="max-w-md mx-auto card p-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-cob-dark text-white flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-lock"></i></div>
+        <h3 class="text-xl font-black text-cob-dark" id="login-title">Painel Técnico</h3>
+        <p class="text-sm text-slate-500" id="login-hint">Entre com o e-mail de administrador.</p>
+      </div>
+      <form id="login-form" class="space-y-4" onsubmit="doLogin(event)">
+        <div><label class="lbl">E-mail</label><input id="login-email" type="email" class="inp" required autocomplete="username"></div>
+        <div id="login-pass-wrap"><label class="lbl">Senha</label><input id="login-pass" type="password" class="inp" autocomplete="current-password"></div>
+        <button id="login-btn" class="btn btn-pri w-full justify-center"><i class="fa-solid fa-right-to-bracket"></i><span>Entrar</span></button>
+      </form>
+      <div class="flex justify-between text-xs font-semibold">
+        <button class="text-cob-blue hover:underline" onclick="setLoginMode('signup')">Primeiro acesso (criar senha)</button>
+        <button class="text-cob-blue hover:underline" onclick="setLoginMode('reset')">Esqueci a senha</button>
+      </div>
+      <p id="login-msg" class="text-sm text-center hidden"></p>
     </div>
 
-    <!-- Modal para Edição do Participante -->
-    <div id="edit-participant-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 max-w-3xl w-full p-6 md:p-8 rounded-3xl shadow-2xl space-y-6 overflow-y-auto max-h-[90vh]">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-4">
-                <h4 class="text-xl font-black text-slate-900 flex items-center space-x-2">
-                    <i class="fa-solid fa-pen-to-square text-cob-blue"></i>
-                    <span>Editar Registro do Participante</span>
-                </h4>
-                <button onclick="closeEditParticipantModal()" class="text-slate-400 hover:text-red-600 transition-colors">
-                    <i class="fa-solid fa-xmark text-2xl"></i>
-                </button>
-            </div>
-
-            <form id="modal-edit-form" onsubmit="submitEditParticipant(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <input type="hidden" id="modal-edit-id" value="">
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">CREDENCIAL</label>
-                    <input type="text" id="modal-credencial" placeholder="00000000-0" oninput="formatModalCredencialInput(this)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Nome Completo</label>
-                    <input type="text" id="modal-atleta" required placeholder="NOME DO PARTICIPANTE" oninput="this.value = this.value.toUpperCase()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 uppercase focus:outline-none focus:border-cob-blue">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Naipe</label>
-                    <select id="modal-naipe" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                        <option value="MAS">Masculino (MAS)</option>
-                        <option value="FEM">Feminino (FEM)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Subcategoria / Perfil</label>
-                    <select id="modal-subcategoria" required onchange="checkBlocoActivityForModal()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                        <option value="Atleta">Atleta</option>
-                        <option value="Treinador">Treinador</option>
-                        <option value="Arbitragem">Arbitragem</option>
-                        <option value="Comitê Organizador">Comitê Organizador</option>
-                        <option value="Público Geral">Público Geral</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Modalidade</label>
-                    <select id="modal-modalidade" required onchange="handleModalModalidadeChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                        <option value="Remo">Remo (500m)</option>
-                        <option value="Ciclismo">Ciclismo (Sprint 300m)</option>
-                        <option value="Fortnite">Fortnite (Pontos)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Bloco</label>
-                    <select id="modal-bloco" required onchange="checkBlocoActivityForModal()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-cob-blue">
-                        <option value="Bloco 1">Bloco 1</option>
-                        <option value="Bloco 2">Bloco 2</option>
-                        <option value="Bloco 3">Bloco 3</option>
-                        <option value="Ativação">Ativação</option>
-                    </select>
-                </div>
-
-                <div id="container-modal-tempo-pontos">
-                    <label id="modal-label-tempo-pontos" class="block text-xs font-bold uppercase text-slate-600 mb-2">Tempo (HH:MM:SS)</label>
-                    <input type="text" id="modal-tempo" placeholder="00:00:00" oninput="formatModalInputData(this)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-mono text-lg focus:outline-none focus:border-cob-blue">
-                </div>
-
-                <div class="md:col-span-2 flex items-end justify-end space-x-3 mt-4">
-                    <button type="button" onclick="closeEditParticipantModal()" class="px-6 py-3.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-all">
-                        Cancelar
-                    </button>
-                    <button type="submit" id="btn-save-modal-edit" class="px-8 py-3.5 bg-cob-dark hover:bg-cob-blue text-white font-bold rounded-xl shadow-md transition-all flex items-center space-x-2">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Salvar Alterações</span>
-                    </button>
-                </div>
-            </form>
-        </div>
+    <!-- nova senha (recuperação) -->
+    <div id="admin-newpass" class="hidden max-w-md mx-auto card p-8 space-y-4">
+      <h3 class="text-xl font-black text-cob-dark text-center">Definir nova senha</h3>
+      <form onsubmit="saveNewPassword(event)" class="space-y-4">
+        <input id="newpass" type="password" minlength="8" class="inp" placeholder="Nova senha (mín. 8 caracteres)" required autocomplete="new-password">
+        <button class="btn btn-pri w-full justify-center">Salvar senha</button>
+      </form>
     </div>
 
-    <!-- Modal Scanner -->
-    <div id="scanner-modal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4">
-            <div class="flex justify-between items-center mb-2">
-                <h4 class="text-lg font-bold text-slate-900 flex items-center"><i class="fa-solid fa-qrcode mr-2 text-cob-blue"></i> Escanear Credencial</h4>
-                <button onclick="closeScannerModal()" class="text-slate-400 hover:text-red-600 transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
-            </div>
-            <div id="reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
-            <p class="text-xs text-center text-slate-500">Aponte a câmera para o código de barras ou QR Code da credencial do atleta.</p>
-        </div>
+    <div id="admin-denied" class="hidden max-w-md mx-auto card p-8 text-center space-y-3">
+      <i class="fa-solid fa-ban text-3xl text-red-500"></i>
+      <p class="font-bold">Este e-mail não tem permissão de administrador.</p>
+      <button class="btn btn-sec" onclick="doLogout()">Sair</button>
     </div>
 
-    <!-- JavaScript Application Logic -->
-    <script>
-        const SUPABASE_URL = 'https://vmdvunvvphkglnoeknjj.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_WB_Reg-TuFE8KD8QvwBHiw_1EOotbdq';
-        const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        let records = JSON.parse(localStorage.getItem('jj2026_cached_records')) || [];
-        let isAdminLoggedIn = false;
-        let currentAdminSubTab = 'insercao';
-        
-        let blockConfig = {
-            'Bloco 1': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-19T08:00', end: '2026-10-22T23:59' },
-            'Bloco 2': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-23T08:00', end: '2026-10-28T23:59' },
-            'Bloco 3': { mode: 'auto', manualStatus: 'Encerrado', start: '2026-10-29T08:00', end: '2026-11-03T17:00' }
-        };
-        
-        try {
-            let cached = JSON.parse(localStorage.getItem('jj2026_block_config'));
-            if (cached) {
-                blockConfig = cached;
-            }
-        } catch(e) {}
-        
-        blockConfig['Bloco 3'].end = '2026-11-03T17:00';
-        blockConfig['Bloco 3'].mode = 'auto';
-        localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
-
-        async function saveConfigToDB() {
-            localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
-            try {
-                const { data } = await _supabase.from('records').select('id').eq('modalidade', 'SYSTEM_CONFIG').maybeSingle();
-                const payload = { 
-                    credencial: 'CONFIG_SYS', 
-                    modalidade: 'SYSTEM_CONFIG', 
-                    atleta: JSON.stringify(blockConfig),
-                    naipe: 'MAS',
-                    subcategoria: 'Sistema',
-                    bloco: 'Sistema',
-                    tempo: 'CONFIG'
-                };
-                if (data && data.id) {
-                    await _supabase.from('records').update(payload).eq('id', data.id);
-                } else {
-                    await _supabase.from('records').insert([payload]);
-                }
-            } catch(e) {}
-        }
-
-        function getBlocoStatus(blocoName) {
-            const config = blockConfig[blocoName];
-            if (!config) return 'Encerrado';
-            if (config.mode === 'manual') return config.manualStatus === 'Ativo' ? 'Ativo' : 'Encerrado';
-            const now = new Date();
-            const start = new Date(config.start);
-            const end = new Date(config.end);
-            if (now < start) return 'Aguardando';
-            if (now > end) return 'Encerrado';
-            return 'Ativo';
-        }
-        
-        function getCurrentOrLastActiveBlock() {
-            const blocks = ['Bloco 1', 'Bloco 2', 'Bloco 3'];
-            for (let b of blocks) {
-                if (getBlocoStatus(b) === 'Ativo') {
-                    return { name: b, active: true };
-                }
-            }
-            return { name: 'Ativação', active: false };
-        }
-
-        function checkBlocoActivityForForm() {
-            const selectedBloco = document.getElementById('admin-bloco').value;
-            const status = selectedBloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(selectedBloco);
-            const tempoContainer = document.getElementById('container-tempo-pontos');
-            const isBlocoActive = (status === 'Ativo' && selectedBloco !== 'Ativação');
-            
-            if (!isBlocoActive) {
-                tempoContainer.classList.add('hidden');
-                document.getElementById('admin-tempo').value = 'PRESENÇA';
-            } else {
-                tempoContainer.classList.remove('hidden');
-                handleModalidadeChange();
-            }
-        }
-
-        function checkBlocoActivityForModal() {
-            const selectedBloco = document.getElementById('modal-bloco').value;
-            const status = selectedBloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(selectedBloco);
-            const tempoContainer = document.getElementById('container-modal-tempo-pontos');
-            const isBlocoActive = (status === 'Ativo' && selectedBloco !== 'Ativação');
-            
-            if (!isBlocoActive) {
-                tempoContainer.classList.add('hidden');
-                document.getElementById('modal-tempo').value = 'PRESENÇA';
-            } else {
-                tempoContainer.classList.remove('hidden');
-                handleModalModalidadeChange();
-            }
-        }
-
-        function isRecordInChallengeWindow(r) {
-            const bloco = r.bloco || 'Bloco 1';
-            if (bloco === 'Ativação') return false;
-            const status = getBlocoStatus(bloco);
-            return (status === 'Ativo');
-        }
-
-        function formatDateTimePtBr(isoString) {
-            const date = new Date(isoString);
-            if (isNaN(date)) return '--/--/-- - --:--h';
-            const day = String(date.getDate()).padStart(2, '0');
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const year = String(date.getFullYear()).slice(-2);
-            const hours = String(date.getHours()).padStart(2, '0');
-            const minutes = String(date.getMinutes()).padStart(2, '0');
-            return `${day}/${month}/${year} - ${hours}:${minutes}h`;
-        }
-
-        function renderAdminBlocks() {
-            const container = document.getElementById('admin-blocks-container');
-            if(!container) return;
-            
-            const html = ['Bloco 1', 'Bloco 2', 'Bloco 3'].map(b => {
-                const config = blockConfig[b];
-                const status = getBlocoStatus(b);
-                const startStr = formatDateTimePtBr(config.start);
-                const endStr = formatDateTimePtBr(config.end);
-
-                let badgeHTML = '';
-                if (status === 'Ativo') badgeHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Ativo Agora</span>`;
-                else if (status === 'Aguardando') badgeHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Aguardando Data</span>`;
-                else badgeHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">Encerrado</span>`;
-
-                const autoBtnClass = config.mode === 'auto' ? 'bg-cob-blue text-white shadow' : 'bg-slate-200 text-slate-600 hover:bg-slate-300';
-                const manualBtnClass = config.mode === 'manual' ? 'bg-cob-blue text-white shadow' : 'bg-slate-200 text-slate-600 hover:bg-slate-300';
-
-                const manualActionBtn = config.mode === 'manual' 
-                    ? `<button onclick="toggleManualStatus('${b}')" class="w-full mt-3 py-2 rounded-xl text-sm font-bold transition-all ${config.manualStatus === 'Ativo' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${config.manualStatus === 'Ativo' ? '<i class="fa-solid fa-stop mr-2"></i>Forçar Encerramento' : '<i class="fa-solid fa-play mr-2"></i>Forçar Início'}</button>` 
-                    : ``;
-
-                return `
-                    <div class="bg-white border border-slate-200 p-6 rounded-2xl space-y-4 shadow-md flex flex-col">
-                        <div class="flex items-center justify-between">
-                            <h4 class="font-bold text-slate-900 text-lg">${b}</h4>
-                            ${badgeHTML}
-                        </div>
-                        <div class="flex-grow text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1.5 relative group">
-                            <p><i class="fa-solid fa-play text-cob-green mr-1.5"></i> <strong>Início:</strong> ${startStr}</p>
-                            <p><i class="fa-solid fa-stop text-red-500 mr-1.5"></i> <strong>Fim:</strong> ${endStr}</p>
-                            
-                            <button onclick="openEditModal('${b}')" class="absolute top-2 right-2 p-1.5 bg-white border border-slate-200 rounded-lg shadow-sm text-cob-blue hover:bg-slate-50 hidden group-hover:block transition-all" title="Editar Datas do Bloco">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100">
-                            <div class="flex bg-slate-100 rounded-lg p-1 space-x-1">
-                                <button onclick="setBlockMode('${b}', 'auto')" class="flex-1 py-1.5 text-[11px] uppercase tracking-wider font-bold rounded-md transition-colors ${autoBtnClass}">Automático</button>
-                                <button onclick="setBlockMode('${b}', 'manual')" class="flex-1 py-1.5 text-[11px] uppercase tracking-wider font-bold rounded-md transition-colors ${manualBtnClass}">Manual</button>
-                            </div>
-                            ${manualActionBtn}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            container.innerHTML = html;
-            
-            const blocoSelect = document.getElementById('admin-bloco');
-            if (blocoSelect && !document.getElementById('admin-edit-id').value) {
-                const activeBlockInfo = getCurrentOrLastActiveBlock();
-                blocoSelect.value = activeBlockInfo.name;
-                checkBlocoActivityForForm();
-            }
-        }
-
-        function openEditModal(bloco) {
-            document.getElementById('edit-modal-title').innerText = `Editar Datas - ${bloco}`;
-            document.getElementById('edit-block-name').value = bloco;
-            document.getElementById('edit-start-date').value = blockConfig[bloco].start;
-            document.getElementById('edit-end-date').value = blockConfig[bloco].end;
-            document.getElementById('edit-dates-modal').classList.remove('hidden');
-        }
-
-        function closeEditModal() {
-            document.getElementById('edit-dates-modal').classList.add('hidden');
-        }
-
-        function saveBlockDates() {
-            const bloco = document.getElementById('edit-block-name').value;
-            const start = document.getElementById('edit-start-date').value;
-            const end = document.getElementById('edit-end-date').value;
-            if (start && end) {
-                blockConfig[bloco].start = start;
-                blockConfig[bloco].end = end;
-                saveConfigToDB();
-                closeEditModal();
-                renderAdminBlocks();
-                checkBlocoActivityForForm();
-                showModal('Sucesso', `As configurações do ${bloco} foram sincronizadas em todos os dispositivos!`, 'success');
-            }
-        }
-
-        function setBlockMode(bloco, mode) {
-            blockConfig[bloco].mode = mode;
-            saveConfigToDB();
-            renderAdminBlocks();
-            checkBlocoActivityForForm();
-        }
-
-        function toggleManualStatus(bloco) {
-            const current = blockConfig[bloco].manualStatus;
-            blockConfig[bloco].manualStatus = current === 'Ativo' ? 'Encerrado' : 'Ativo';
-            saveConfigToDB();
-            renderAdminBlocks();
-            checkBlocoActivityForForm();
-        }
-
-        function showModal(title, message, type='success') {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-message').innerText = message;
-            
-            const iconEl = document.getElementById('modal-icon');
-            if(type === 'error') {
-                iconEl.className = 'w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto text-2xl border border-red-100';
-                iconEl.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-            } else {
-                iconEl.className = 'w-14 h-14 rounded-full bg-emerald-50 text-cob-green flex items-center justify-center mx-auto text-2xl border border-emerald-100';
-                iconEl.innerHTML = '<i class="fa-solid fa-check"></i>';
-            }
-            document.getElementById('custom-modal').classList.remove('hidden');
-        }
-        
-        function closeModal() {
-            document.getElementById('custom-modal').classList.add('hidden');
-        }
-        
-        let html5QrCode = null;
-
-        function formatCredencialInput(input) {
-            let v = input.value.replace(/\D/g, '');
-            if (v.length > 9) v = v.slice(0, 9);
-            v = v.replace(/(\d{8})(\d)/, '$1-$2');
-            input.value = v;
-
-            if (v.length === 10 && !document.getElementById('admin-edit-id').value) { 
-                const existingParticipant = records.find(r => r.credencial === v);
-                if (existingParticipant) {
-                    document.getElementById('admin-atleta').value = existingParticipant.atleta || '';
-                    document.getElementById('admin-subcategoria').value = existingParticipant.subcategoria || '';
-                    if(existingParticipant.naipe) document.getElementById('admin-naipe').value = existingParticipant.naipe;
-                }
-            }
-        }
-
-        function formatModalCredencialInput(input) {
-            let v = input.value.replace(/\D/g, '');
-            if (v.length > 9) v = v.slice(0, 9);
-            v = v.replace(/(\d{8})(\d)/, '$1-$2');
-            input.value = v;
-        }
-
-        function openScannerModal() {
-            document.getElementById('scanner-modal').classList.remove('hidden');
-            if (!html5QrCode) {
-                html5QrCode = new Html5Qrcode("reader");
-            }
-            const config = { 
-                fps: 30, 
-                qrbox: { width: 280, height: 280 },
-                aspectRatio: 1.0,
-                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-            };
-            
-            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
-            .catch(err => {
-                showModal('Erro na Câmera', 'Não foi possível acessar a câmera. Verifique as permissões do seu navegador.', 'error');
-                closeScannerModal();
-            });
-        }
-
-        function closeScannerModal() {
-            document.getElementById('scanner-modal').classList.add('hidden');
-            if (html5QrCode && html5QrCode.isScanning) {
-                html5QrCode.stop().catch(err => {});
-            }
-        }
-
-        function onScanSuccess(decodedText, decodedResult) {
-            closeScannerModal();
-            let v = decodedText.replace(/\D/g, '');
-            if (v.length > 9) v = v.slice(0, 9);
-            v = v.replace(/(\d{8})(\d)/, '$1-$2');
-            
-            const credInput = document.getElementById('admin-credencial');
-            credInput.value = v;
-            if (navigator.vibrate) { navigator.vibrate(100); }
-
-            if (v.length === 10) {
-                const existingParticipant = records.find(r => r.credencial === v);
-                if (existingParticipant) {
-                    document.getElementById('admin-atleta').value = existingParticipant.atleta || '';
-                    document.getElementById('admin-subcategoria').value = existingParticipant.subcategoria || '';
-                    if(existingParticipant.naipe) document.getElementById('admin-naipe').value = existingParticipant.naipe;
-                } else {
-                    document.getElementById('admin-atleta').value = '';
-                    document.getElementById('admin-subcategoria').value = 'Atleta';
-                }
-            }
-        }
-        
-        let tvModeInterval = null;
-        let tvStateIndex = 0;
-
-        const tvStatesNormal = [
-            { mod: 'Remo', naipe: 'MAS', modName: 'REMO', naipeName: 'MASCULINO' },
-            { mod: 'Remo', naipe: 'FEM', modName: 'REMO', naipeName: 'FEMININO' },
-            { mod: 'Ciclismo', naipe: 'MAS', modName: 'CICLISMO', naipeName: 'MASCULINO' },
-            { mod: 'Ciclismo', naipe: 'FEM', modName: 'CICLISMO', naipeName: 'FEMININO' },
-            { mod: 'Fortnite', naipe: 'MAS', modName: 'FORTNITE', naipeName: 'MASCULINO' },
-            { mod: 'Fortnite', naipe: 'FEM', modName: 'FORTNITE', naipeName: 'FEMININO' }
-        ];
-
-        async function fetchRecords() {
-            try {
-                let allData = [];
-                let pageSize = 1000;
-                let page = 0;
-                let fetchMore = true;
-
-                while (fetchMore) {
-                    const start = page * pageSize;
-                    const end = start + pageSize - 1;
-                    
-                    const { data, error } = await _supabase
-                        .from('records')
-                        .select('*')
-                        .range(start, end);
-
-                    if (error) {
-                        fetchMore = false;
-                        break;
-                    }
-
-                    if (data && data.length > 0) {
-                        allData = allData.concat(data);
-                        if (data.length < pageSize) {
-                            fetchMore = false;
-                        } else {
-                            page++;
-                        }
-                    } else {
-                        fetchMore = false;
-                    }
-                }
-
-                if (allData.length > 0) {
-                    const configRecord = allData.find(r => r.modalidade === 'SYSTEM_CONFIG');
-                    if (configRecord && configRecord.atleta) {
-                        try {
-                            blockConfig = JSON.parse(configRecord.atleta);
-                            blockConfig['Bloco 3'].end = '2026-11-03T17:00';
-                            blockConfig['Bloco 3'].mode = 'auto';
-
-                            localStorage.setItem('jj2026_block_config', JSON.stringify(blockConfig));
-                        } catch(e) {}
-                    }
-
-                    records = allData.filter(r => r.modalidade !== 'SYSTEM_CONFIG');
-                    localStorage.setItem('jj2026_cached_records', JSON.stringify(records));
-
-                    refreshUIComponents();
-                }
-            } catch(e) {}
-        }
-
-        function refreshUIComponents() {
-            if (isAdminLoggedIn) {
-                if (currentAdminSubTab === 'insercao') renderAdminBlocks();
-                if (currentAdminSubTab === 'registros') renderAdminRecords();
-                if (currentAdminSubTab === 'dashboard') updateDashboard();
-            }
-            renderLeaderboard();
-        }
-
-        function switchTab(tabId) {
-            ['home', 'rankings', 'admin'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                const navBtn = document.getElementById(`nav-${t}`);
-                if (navBtn) {
-                    navBtn.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-cob-dark hover:bg-slate-100";
-                }
-            });
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            const activeNav = document.getElementById(`nav-${tabId}`);
-            if (activeNav) {
-                activeNav.className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-cob-dark text-white shadow-md";
-            }
-            window.scrollTo({ top: 0, behavior: 'auto' });
-            if (tabId === 'rankings') renderLeaderboard();
-            if (tabId === 'admin' && isAdminLoggedIn) {
-                renderAdminBlocks();
-                if (currentAdminSubTab === 'registros') renderAdminRecords();
-                if (currentAdminSubTab === 'dashboard') updateDashboard();
-            }
-        }
-
-        function switchAdminSubTab(subTabId) {
-            currentAdminSubTab = subTabId;
-            ['insercao', 'registros', 'dashboard'].forEach(st => {
-                const subtabEl = document.getElementById(`subtab-${st}`);
-                const btnEl = document.getElementById(`subnav-${st}`);
-                if (st === subTabId) {
-                    subtabEl.classList.remove('hidden');
-                    btnEl.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cob-dark text-white shadow-md";
-                } else {
-                    subtabEl.classList.add('hidden');
-                    btnEl.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200";
-                }
-            });
-
-            if (subTabId === 'insercao') renderAdminBlocks();
-            if (subTabId === 'registros') renderAdminRecords();
-            if (subTabId === 'dashboard') updateDashboard();
-        }
-
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-        }
-
-        function goToRankingModalidade(modalidadeNome) {
-            switchTab('rankings');
-            const selectMod = document.getElementById('filter-modalidade');
-            if (selectMod) {
-                selectMod.value = modalidadeNome;
-                renderLeaderboard();
-            }
-        }
-
-        function handleModalidadeChange() {
-            const mod = document.getElementById('admin-modalidade').value;
-            const bloco = document.getElementById('admin-bloco').value;
-            const tempoContainer = document.getElementById('container-tempo-pontos');
-            const label = document.getElementById('label-tempo-pontos');
-            const input = document.getElementById('admin-tempo');
-            
-            const status = bloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(bloco);
-            const isBlocoActive = (status === 'Ativo' && bloco !== 'Ativação');
-
-            if (!isBlocoActive) {
-                tempoContainer.classList.add('hidden');
-                input.value = 'PRESENÇA';
-            } else {
-                tempoContainer.classList.remove('hidden');
-                if (mod === 'Fortnite') {
-                    label.innerText = 'Pontos';
-                    input.placeholder = 'Ex: 1500';
-                } else {
-                    label.innerText = 'Tempo (HH:MM:SS)';
-                    input.placeholder = '00:00:00';
-                }
-                if(!document.getElementById('admin-edit-id').value && input.value === 'PRESENÇA') input.value = '';
-            }
-        }
-
-        function handleModalModalidadeChange() {
-            const mod = document.getElementById('modal-modalidade').value;
-            const bloco = document.getElementById('modal-bloco').value;
-            const tempoContainer = document.getElementById('container-modal-tempo-pontos');
-            const label = document.getElementById('modal-label-tempo-pontos');
-            const input = document.getElementById('modal-tempo');
-            
-            const status = bloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(bloco);
-            const isBlocoActive = (status === 'Ativo' && bloco !== 'Ativação');
-
-            if (!isBlocoActive) {
-                tempoContainer.classList.add('hidden');
-                input.value = 'PRESENÇA';
-            } else {
-                tempoContainer.classList.remove('hidden');
-                if (mod === 'Fortnite') {
-                    label.innerText = 'Pontos';
-                    input.placeholder = 'Ex: 1500';
-                } else {
-                    label.innerText = 'Tempo (HH:MM:SS)';
-                    input.placeholder = '00:00:00';
-                }
-            }
-        }
-
-        function formatInputData(input) {
-            const mod = document.getElementById('admin-modalidade').value;
-            if (mod === 'Fortnite') {
-                input.value = input.value.replace(/\D/g, ''); 
-            } else {
-                formatTimeInput(input);
-            }
-        }
-
-        function formatModalInputData(input) {
-            const mod = document.getElementById('modal-modalidade').value;
-            if (mod === 'Fortnite') {
-                input.value = input.value.replace(/\D/g, ''); 
-            } else {
-                formatTimeInput(input);
-            }
-        }
-
-        function formatTimeInput(input) {
-            let v = input.value.replace(/\D/g, '');
-            if (v.length > 6) v = v.slice(0, 6);
-            if (v.length >= 5) {
-                input.value = v.slice(0,2) + ':' + v.slice(2,4) + ':' + v.slice(4,6);
-            } else if (v.length >= 3) {
-                input.value = v.slice(0,2) + ':' + v.slice(2,4);
-            } else {
-                input.value = v;
-            }
-        }
-
-        function handleAdminLogin() {
-            const pin = document.getElementById('admin-pin-input').value;
-            const errorEl = document.getElementById('login-error');
-            if (pin === 'JJ2026FOZ') {
-                isAdminLoggedIn = true;
-                errorEl.classList.add('hidden');
-                document.getElementById('admin-login-screen').classList.add('hidden');
-                document.getElementById('admin-panel-content').classList.remove('hidden');
-                switchAdminSubTab('insercao');
-            } else {
-                errorEl.classList.remove('hidden');
-            }
-        }
-
-        function handleAdminLogout() {
-            isAdminLoggedIn = false;
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('admin-panel-content').classList.add('hidden');
-            document.getElementById('admin-login-screen').classList.add('hidden');
-        }
-
-        async function submitTimeRecord(e) {
-            e.preventDefault();
-            
-            const btn = document.getElementById('btn-save-record');
-            const originalHTML = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Salvando...</span>';
-
-            const editId = document.getElementById('admin-edit-id').value;
-            const credencial = document.getElementById('admin-credencial').value.trim();
-            const atleta = document.getElementById('admin-atleta').value.toUpperCase();
-            const naipe = document.getElementById('admin-naipe').value;
-            const subcategoria = document.getElementById('admin-subcategoria').value;
-            let modalidade = document.getElementById('admin-modalidade').value;
-            let bloco = document.getElementById('admin-bloco').value;
-            let tempo = document.getElementById('admin-tempo').value;
-
-            const status = bloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(bloco);
-            const isBlocoActive = (status === 'Ativo' && bloco !== 'Ativação');
-
-            if (!isBlocoActive) {
-                tempo = 'PRESENÇA';
-            }
-
-            if (credencial && credencial.length !== 10) {
-                showModal('Atenção', 'Se informada, a Credencial deve ser completa (ex: 12345678-9).', 'error');
-                resetSaveBtn(btn, originalHTML);
-                return;
-            }
-
-            try {
-                if (editId) {
-                    const { error } = await _supabase.from('records')
-                        .update({ credencial, atleta, naipe, subcategoria, modalidade, bloco, tempo })
-                        .eq('id', editId);
-                    
-                    if (!error) {
-                        cancelEdit();
-                        await fetchRecords();
-                        showModal('Sucesso', 'O registro foi atualizado!', 'success');
-                    } else {
-                        showModal('Erro', 'Não foi possível atualizar o registro.', 'error');
-                    }
-                } else {
-                    const { error } = await _supabase.from('records')
-                        .insert([{ credencial, atleta, naipe, subcategoria, modalidade, bloco, tempo }]);
-                    
-                    if (!error) {
-                        document.getElementById('time-entry-form').reset();
-                        document.getElementById('admin-bloco').value = getCurrentOrLastActiveBlock().name;
-                        await fetchRecords();
-                        showModal('Sucesso', 'Nova participação registrada com sucesso!', 'success');
-                    } else {
-                        showModal('Erro', 'Não foi possível salvar o registro no banco de dados.', 'error');
-                    }
-                }
-            } catch (err) {}
-            resetSaveBtn(btn, originalHTML);
-        }
-
-        async function submitEditParticipant(e) {
-            e.preventDefault();
-            
-            const btn = document.getElementById('btn-save-modal-edit');
-            const originalHTML = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Salvando...</span>';
-
-            const editId = document.getElementById('modal-edit-id').value;
-            const credencial = document.getElementById('modal-credencial').value.trim();
-            const atleta = document.getElementById('modal-atleta').value.toUpperCase();
-            const naipe = document.getElementById('modal-naipe').value;
-            const subcategoria = document.getElementById('modal-subcategoria').value;
-            let modalidade = document.getElementById('modal-modalidade').value;
-            const bloco = document.getElementById('modal-bloco').value;
-            let tempo = document.getElementById('modal-tempo').value;
-
-            const status = bloco === 'Ativação' ? 'Encerrado' : getBlocoStatus(bloco);
-            const isBlocoActive = (status === 'Ativo' && bloco !== 'Ativação');
-
-            if (!isBlocoActive) {
-                tempo = 'PRESENÇA';
-            }
-
-            if (credencial && credencial.length !== 10) {
-                showModal('Atenção', 'Se informada, a Credencial deve ser completa (ex: 12345678-9).', 'error');
-                resetSaveBtn(btn, originalHTML);
-                return;
-            }
-
-            try {
-                const { error } = await _supabase.from('records')
-                    .update({ credencial, atleta, naipe, subcategoria, modalidade, bloco, tempo })
-                    .eq('id', editId);
-                
-                if (!error) {
-                    closeEditParticipantModal();
-                    await fetchRecords();
-                    showModal('Sucesso', 'O registro foi atualizado!', 'success');
-                } else {
-                    showModal('Erro', 'Não foi possível atualizar o registro.', 'error');
-                }
-            } catch (err) {}
-            resetSaveBtn(btn, originalHTML);
-        }
-
-        function resetSaveBtn(btn, html) {
-            btn.disabled = false;
-            btn.innerHTML = html;
-        }
-
-        function openEditParticipantModal(id) {
-            const r = records.find(rec => String(rec.id) === String(id));
-            if (r) {
-                document.getElementById('modal-edit-id').value = r.id;
-                document.getElementById('modal-credencial').value = r.credencial || '';
-                document.getElementById('modal-atleta').value = r.atleta || '';
-                document.getElementById('modal-naipe').value = r.naipe || 'MAS';
-                document.getElementById('modal-subcategoria').value = r.subcategoria || 'Atleta';
-                document.getElementById('modal-modalidade').value = r.modalidade || 'Remo';
-                document.getElementById('modal-bloco').value = r.bloco || getCurrentOrLastActiveBlock().name;
-                
-                handleModalModalidadeChange();
-                document.getElementById('modal-tempo').value = r.tempo || ''; 
-                
-                document.getElementById('edit-participant-modal').classList.remove('hidden');
-            }
-        }
-
-        function closeEditParticipantModal() {
-            document.getElementById('edit-participant-modal').classList.add('hidden');
-            document.getElementById('modal-edit-form').reset();
-            document.getElementById('modal-edit-id').value = '';
-        }
-
-        function cancelEdit() {
-            document.getElementById('admin-edit-id').value = '';
-            document.getElementById('time-entry-form').reset();
-            document.getElementById('admin-bloco').value = getCurrentOrLastActiveBlock().name;
-            document.getElementById('form-title').innerText = 'Registrar Resultado Oficial ou Check-in Presença';
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
-            handleModalidadeChange();
-        }
-
-        async function deleteRecord(id) {
-            if (confirm("Tem certeza que deseja remover este registro permanentemente?")) {
-                const { error } = await _supabase.from('records').delete().eq('id', id);
-                if (!error) {
-                    await fetchRecords();
-                }
-            }
-        }
-
-        function renderAdminRecords() {
-            const tbody = document.getElementById('admin-records-tbody');
-            if (!tbody) return;
-            const searchInput = document.getElementById('admin-search-input').value.toLowerCase().trim();
-            
-            let displayRecords = records;
-            if (searchInput) {
-                displayRecords = records.filter(r => 
-                    (r.atleta && r.atleta.toLowerCase().includes(searchInput)) || 
-                    (r.credencial && r.credencial.toLowerCase().includes(searchInput))
-                );
-            }
-
-            if (displayRecords.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">Nenhum registro encontrado.</td></tr>`;
-                return;
-            }
-            
-            const htmlRows = [...displayRecords].reverse().map(r => {
-                let hiddenCredencial = 'N/A';
-                if (r.credencial && r.credencial.length === 10) {
-                    hiddenCredencial = r.credencial.substring(0, 4) + '****-' + r.credencial.substring(9, 10);
-                } else if (r.credencial) {
-                    hiddenCredencial = r.credencial;
-                }
-                
-                const dtStr = r.created_at ? formatDateTimePtBr(r.created_at) : '--/--/--';
-                const isPresenca = (r.tempo === 'PRESENÇA' || r.bloco === 'Ativação');
-
-                return `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-3 px-4 text-slate-500 font-mono text-xs">${dtStr}</td>
-                        <td class="py-3 px-4 text-slate-500 font-mono text-xs" title="${r.credencial || ''}">${hiddenCredencial}</td>
-                        <td class="py-3 px-4 font-bold text-slate-900">${r.atleta || ''}</td>
-                        <td class="py-3 px-4 text-slate-600">${r.naipe || '-'}</td>
-                        <td class="py-3 px-4 text-slate-600">${r.subcategoria || ''}</td>
-                        <td class="py-3 px-4 text-slate-600">${r.bloco || ''}</td>
-                        <td class="py-3 px-4 text-slate-600">${r.modalidade || ''}</td>
-                        <td class="py-3 px-4 font-mono font-bold ${r.modalidade === 'Fortnite' ? 'text-purple-600' : (isPresenca ? 'text-cyan-600' : 'text-emerald-600')}">${r.tempo || ''}</td>
-                        <td class="py-3 px-4 text-right flex justify-end space-x-1">
-                            <button onclick="openEditParticipantModal('${r.id}')" class="text-cob-blue hover:text-cob-cyan p-2" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteRecord('${r.id}')" class="text-red-500 hover:text-red-700 p-2" title="Excluir"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = htmlRows.join('');
-        }
-
-        let dashboardCharts = {};
-
-        function drawVerticalBarChart(elementId, labels, datasets, stacked = false) {
-            const canvasEl = document.getElementById(elementId);
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (dashboardCharts[elementId]) {
-                dashboardCharts[elementId].destroy();
-            }
-            dashboardCharts[elementId] = new Chart(ctx, {
-                type: 'bar',
-                data: { labels: labels, datasets: datasets },
-                options: {
-                    indexAxis: 'x',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    layout: { padding: { top: 20, bottom: 0, left: 0, right: 0 } },
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { boxWidth: 12, font: { size: 11, weight: 'bold' }, padding: 15 }
-                        },
-                        datalabels: {
-                            anchor: 'end',
-                            align: 'top',
-                            color: '#333333',
-                            font: { weight: 'bold', size: 10 },
-                            formatter: (value) => {
-                                const num = parseFloat(value);
-                                return (!isNaN(num) && num > 0) ? (Number.isInteger(num) ? num : num.toFixed(1)) : '';
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { stacked: stacked, ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 0 } },
-                        y: { stacked: stacked, ticks: { font: { size: 10 } } }
-                    }
-                },
-                plugins: [ChartDataLabels]
-            });
-        }
-
-        function updateDashboard() {
-            if (!isAdminLoggedIn || currentAdminSubTab !== 'dashboard') return;
-            
-            const totalRecords = records.length;
-            const uniqueParticipants = new Set();
-            const uniqueMap = new Map();
-
-            let totalDesafio = 0, totalDesafioMas = 0, totalDesafioFem = 0;
-            let totalPresenca = 0, totalPresencaMas = 0, totalPresencaFem = 0;
-
-            const perfisList = ['Atleta', 'Treinador', 'Arbitragem', 'Comitê Organizador', 'Público Geral'];
-            let perfilStats = {};
-            perfisList.forEach(p => perfilStats[p] = { MAS: 0, FEM: 0 });
-
-            let modPuraCount = { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 };
-
-            let naipePorMod = {
-                'Remo': { MAS: 0, FEM: 0 },
-                'Ciclismo': { MAS: 0, FEM: 0 },
-                'Fortnite': { MAS: 0, FEM: 0 }
-            };
-
-            let modPorBloco = {
-                'Bloco 1': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
-                'Bloco 2': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
-                'Bloco 3': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 },
-                'Ativação': { 'Remo': 0, 'Ciclismo': 0, 'Fortnite': 0 }
-            };
-
-            let naipeModBloco = {
-                'Bloco 1': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
-                'Bloco 2': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
-                'Bloco 3': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } },
-                'Ativação': { 'Remo': { MAS: 0, FEM: 0 }, 'Ciclismo': { MAS: 0, FEM: 0 }, 'Fortnite': { MAS: 0, FEM: 0 } }
-            };
-
-            records.forEach(r => {
-                const bloco = r.bloco || 'Bloco 1';
-                const modStr = r.modalidade || 'Outros';
-                
-                let mod = 'Remo';
-                if (modStr.includes('Ciclismo')) mod = 'Ciclismo';
-                if (modStr.includes('Fortnite')) mod = 'Fortnite';
-                
-                const perf = r.subcategoria || 'Público Geral';
-                
-                let rawNaipe = (r.naipe || 'MAS').toString().toUpperCase();
-                let naipe = (rawNaipe.includes('FEM') || rawNaipe === 'F') ? 'FEM' : 'MAS';
-
-                const isAtivacao = (bloco === 'Ativação' || r.tempo === 'PRESENÇA');
-
-                if (!isAtivacao && (bloco === 'Bloco 1' || bloco === 'Bloco 2' || bloco === 'Bloco 3')) {
-                    totalDesafio++;
-                    if (naipe === 'MAS') totalDesafioMas++; else totalDesafioFem++;
-                } else {
-                    totalPresenca++;
-                    if (naipe === 'MAS') totalPresencaMas++; else totalPresencaFem++;
-                }
-
-                if (modPuraCount[mod] !== undefined) {
-                    modPuraCount[mod]++;
-                    naipePorMod[mod][naipe]++;
-                    
-                    const blocoKey = (bloco === 'Bloco 1' || bloco === 'Bloco 2' || bloco === 'Bloco 3') ? bloco : 'Ativação';
-                    if (modPorBloco[blocoKey]) modPorBloco[blocoKey][mod]++;
-                    if (naipeModBloco[blocoKey] && naipeModBloco[blocoKey][mod]) {
-                        naipeModBloco[blocoKey][mod][naipe]++;
-                    }
-                }
-
-                if (perfilStats[perf]) {
-                    perfilStats[perf][naipe]++;
-                } else {
-                    perfilStats['Público Geral'][naipe]++;
-                }
-
-                const uniqueKey = r.credencial ? r.credencial.trim() : (r.atleta ? r.atleta.trim().toUpperCase() : null);
-                if (uniqueKey) {
-                    uniqueParticipants.add(uniqueKey);
-                    if (!uniqueMap.has(uniqueKey)) uniqueMap.set(uniqueKey, naipe);
-                }
-            });
-
-            let unicosMas = 0, unicosFem = 0;
-            uniqueMap.forEach((naipeVal) => {
-                if (naipeVal === 'MAS') unicosMas++;
-                if (naipeVal === 'FEM') unicosFem++;
-            });
-
-            const repeticoesExatas = Math.max(0, totalRecords - uniqueParticipants.size);
-
-            document.getElementById('kpi-total-interacoes').innerText = totalRecords;
-            document.getElementById('kpi-interacoes-naipe').innerText = `MAS: ${totalDesafioMas + totalPresencaMas} | FEM: ${totalDesafioFem + totalPresencaFem}`;
-
-            document.getElementById('kpi-total-desafio').innerText = totalDesafio;
-            document.getElementById('kpi-desafio-naipe').innerText = `MAS: ${totalDesafioMas} | FEM: ${totalDesafioFem}`;
-
-            document.getElementById('kpi-total-presenca').innerText = totalPresenca;
-            document.getElementById('kpi-presenca-naipe').innerText = `MAS: ${totalPresencaMas} | FEM: ${totalPresencaFem}`;
-
-            document.getElementById('kpi-unicos').innerText = uniqueParticipants.size;
-            document.getElementById('kpi-unicos-naipe').innerText = `MAS: ${unicosMas} | FEM: ${unicosFem}`;
-
-            document.getElementById('kpi-multimodal').innerText = repeticoesExatas;
-
-            const mods = ['Remo', 'Ciclismo', 'Fortnite'];
-            const blocks = ['Bloco 1', 'Bloco 2', 'Bloco 3', 'Ativação'];
-
-            drawVerticalBarChart('chartModalidadePura', mods, [
-                { label: 'Total de Acessos', data: mods.map(m => modPuraCount[m]), backgroundColor: '#004A80' }
-            ], false);
-
-            drawVerticalBarChart('chartNaipePorModalidade', mods, [
-                { label: 'Masculino (MAS)', data: mods.map(m => naipePorMod[m].MAS), backgroundColor: '#004A80' },
-                { label: 'Feminino (FEM)', data: mods.map(m => naipePorMod[m].FEM), backgroundColor: '#00A859' }
-            ], false);
-
-            drawVerticalBarChart('chartModalidadePorBloco', blocks, [
-                { label: 'Remo', data: blocks.map(b => modPorBloco[b].Remo), backgroundColor: '#0066CC' },
-                { label: 'Ciclismo', data: blocks.map(b => modPorBloco[b].Ciclismo), backgroundColor: '#00A859' },
-                { label: 'Fortnite', data: blocks.map(b => modPorBloco[b].Fortnite), backgroundColor: '#7e3ff2' }
-            ], false);
-
-            drawVerticalBarChart('chartNaipeModBloco', blocks, [
-                { label: 'Remo (MAS)', data: blocks.map(b => naipeModBloco[b].Remo.MAS), backgroundColor: '#002B49' },
-                { label: 'Remo (FEM)', data: blocks.map(b => naipeModBloco[b].Remo.FEM), backgroundColor: '#0099FF' },
-                { label: 'Ciclismo (MAS)', data: blocks.map(b => naipeModBloco[b].Ciclismo.MAS), backgroundColor: '#006622' },
-                { label: 'Ciclismo (FEM)', data: blocks.map(b => naipeModBloco[b].Ciclismo.FEM), backgroundColor: '#00A859' },
-                { label: 'Fortnite (MAS)', data: blocks.map(b => naipeModBloco[b].Fortnite.MAS), backgroundColor: '#4a159f' },
-                { label: 'Fortnite (FEM)', data: blocks.map(b => naipeModBloco[b].Fortnite.FEM), backgroundColor: '#b673ff' }
-            ], false);
-
-            drawVerticalBarChart('chartPerfisNaipe', perfisList, [
-                { label: 'Masculino', data: perfisList.map(p => perfilStats[p].MAS), backgroundColor: '#004A80' },
-                { label: 'Feminino', data: perfisList.map(p => perfilStats[p].FEM), backgroundColor: '#00A859' }
-            ], false);
-        }
-
-        function exportDashboardPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.text("Relatório Estatístico de Presença e Desafios | Jogos da Juventude 2026", 14, 15);
-
-            let bodyData = [
-                ["PARTICIPANTES", document.getElementById('kpi-total-interacoes').innerText],
-                ["DESAFIO VIRTUAL", document.getElementById('kpi-total-desafio').innerText],
-                ["ATIVAÇÃO", document.getElementById('kpi-total-presenca').innerText],
-                ["PARTICIPANTES ÚNICOS", document.getElementById('kpi-unicos').innerText],
-                ["REPETIÇÕES", document.getElementById('kpi-multimodal').innerText]
-            ];
-
-            doc.autoTable({
-                head: [['Métrica do Evento', 'Valor Consolidado']],
-                body: bodyData,
-                startY: 25,
-                theme: 'grid',
-                headStyles: { fillColor: [0, 43, 73] }
-            });
-
-            let currentY = doc.lastAutoTable.finalY + 10;
-            const chartIds = ['chartModalidadePura', 'chartNaipePorModalidade', 'chartModalidadePorBloco', 'chartNaipeModBloco', 'chartPerfisNaipe'];
-            
-            chartIds.forEach((id) => {
-                const canvas = document.getElementById(id);
-                if (canvas) {
-                    const imgData = canvas.toDataURL('image/png');
-                    if (currentY > 230) {
-                        doc.addPage();
-                        currentY = 20;
-                    }
-                    doc.addImage(imgData, 'PNG', 14, currentY, 180, 70);
-                    currentY += 75;
-                }
-            });
-
-            doc.save('dashboard_estatistico_presenca_desafio_jj2026.pdf');
-        }
-
-        function getLatestRecordsForRanking(recs, sortByPoints) {
-            let filteredValid = recs.filter(r => r.tempo !== 'PRESENÇA' && r.tempo);
-            
-            let bestMap = new Map();
-            
-            filteredValid.forEach(r => {
-                let key = r.credencial ? r.credencial.trim() : (r.atleta ? r.atleta.trim().toUpperCase() : 'DESCONHECIDO');
-                
-                if (!bestMap.has(key)) {
-                    bestMap.set(key, r);
-                } else {
-                    let currentBest = bestMap.get(key);
-                    if (sortByPoints) {
-                        if (parseInt(r.tempo || '0') > parseInt(currentBest.tempo || '0')) {
-                            bestMap.set(key, r);
-                        }
-                    } else {
-                        if ((r.tempo || '') < (currentBest.tempo || '')) {
-                            bestMap.set(key, r);
-                        }
-                    }
-                }
-            });
-
-            let bestList = Array.from(bestMap.values());
-
-            return bestList.sort((a, b) => {
-                if (sortByPoints) return parseInt(b.tempo || '0') - parseInt(a.tempo || '0'); 
-                return (a.tempo || '').localeCompare(b.tempo || ''); 
-            });
-        }
-
-        function exportFirstPlacesPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.text("Campeões por Bloco e Geral (1 MAS e 1 FEM por Modalidade)", 14, 15);
-            let bodyData = [];
-            
-            const blocos = ['Bloco 1', 'Bloco 2', 'Bloco 3', 'Geral'];
-            const mods = ['Remo', 'Ciclismo', 'Fortnite'];
-            const naipes = ['MAS', 'FEM'];
-
-            blocos.forEach(b => {
-                mods.forEach(mod => {
-                    naipes.forEach(naipe => {
-                        let recs = records.filter(r => r.modalidade === mod && (r.naipe || 'MAS').toUpperCase() === naipe);
-                        
-                        if (b !== 'Geral') {
-                            recs = recs.filter(r => r.bloco === b);
-                        }
-                        
-                        if(recs.length > 0) {
-                            const tops = getLatestRecordsForRanking(recs, mod === 'Fortnite');
-                            if (tops.length > 0) {
-                                const top = tops[0];
-                                bodyData.push([b, mod, top.credencial || '-', top.atleta, top.naipe || naipe, top.tempo]);
-                            }
-                        }
-                    });
-                });
-            });
-
-            if(bodyData.length === 0) {
-                showModal('Atenção', 'Não há registros suficientes para gerar o relatório.', 'error');
-                return;
-            }
-
-            doc.autoTable({
-                head: [['Bloco / Geral', 'Modalidade', 'Credencial', 'Nome Completo', 'Naipe', 'Resultado']],
-                body: bodyData,
-                startY: 25,
-                theme: 'grid',
-                headStyles: { fillColor: [0, 43, 73] }
-            });
-            doc.save('campeoes_jogos_juventude.pdf');
-        }
-
-        function exportTop3OverallPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.text("Top 3 Geral por Modalidade", 14, 15);
-            let bodyData = [];
-            
-            ['Remo', 'Ciclismo', 'Fortnite'].forEach(mod => {
-                const recs = records.filter(r => r.modalidade === mod);
-                const tops = getLatestRecordsForRanking(recs, mod === 'Fortnite').slice(0, 3); 
-                tops.forEach((top, index) => {
-                    bodyData.push([mod, `${index + 1}º`, top.credencial || '-', top.atleta, top.naipe || '-', top.tempo, top.bloco]);
-                });
-            });
-
-            if(bodyData.length === 0) {
-                showModal('Atenção', 'Não há registros suficientes para gerar o relatório.', 'error');
-                return;
-            }
-
-            doc.autoTable({
-                head: [['Modalidade', 'Posição', 'Credencial', 'Nome Completo', 'Naipe', 'Resultado', 'Bloco']],
-                body: bodyData,
-                startY: 25,
-                theme: 'grid',
-                headStyles: { fillColor: [0, 153, 255] }
-            });
-            doc.save('top3_geral_jogos_juventude.pdf');
-        }
-
-        function renderLeaderboard() {
-            const bloco = document.getElementById('filter-bloco').value;
-            const modalidade = document.getElementById('filter-modalidade').value;
-            const naipe = document.getElementById('filter-naipe').value;
-            
-            const tbody = document.getElementById('leaderboard-tbody');
-            const thResultado = document.getElementById('th-resultado');
-
-            if (thResultado) {
-                thResultado.innerText = modalidade === 'Fortnite' ? 'Pontuação' : 'Tempo Oficial';
-            }
-
-            let filtered = records.filter(r => r.modalidade === modalidade);
-            
-            if (bloco !== 'Geral') filtered = filtered.filter(r => r.bloco === bloco);
-            if (naipe !== 'Todos') filtered = filtered.filter(r => r.naipe === naipe);
-
-            let latestList = getLatestRecordsForRanking(filtered, modalidade === 'Fortnite');
-
-            if (latestList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum resultado registrado para este filtro.</td></tr>`;
-                return;
-            }
-
-            const htmlRows = latestList.map((r, index) => {
-                let badgeClass = "text-slate-500 font-bold";
-                if (index === 0) badgeClass = "text-amber-700 font-black bg-amber-100 px-3 py-1 rounded-full border border-amber-200";
-                if (index === 1) badgeClass = "text-slate-700 font-black bg-slate-200 px-3 py-1 rounded-full border border-slate-300";
-                if (index === 2) badgeClass = "text-amber-800 font-black bg-amber-50 px-3 py-1 rounded-full border border-amber-200";
-
-                const displayResult = modalidade === 'Fortnite' ? `${r.tempo} pts` : r.tempo;
-                const resultColor = modalidade === 'Fortnite' ? 'text-purple-600' : 'text-emerald-600';
-
-                return `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-4 px-6 text-center font-black ${badgeClass}">#${index + 1}</td>
-                        <td class="py-4 px-6 font-bold text-slate-900">${r.atleta}</td>
-                        <td class="py-4 px-6 text-slate-500 font-semibold">${r.naipe || '-'}</td>
-                        <td class="py-4 px-6 text-slate-600">${r.subcategoria}</td>
-                        <td class="py-4 px-6 text-slate-500">${r.bloco}</td>
-                        <td class="py-4 px-6 text-right font-mono font-black ${resultColor} text-base">${displayResult}</td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = htmlRows.join('');
-        }
-
-        function toggleTVMode() {
-            const header = document.getElementById('main-header');
-            const footer = document.getElementById('main-footer');
-            const rankingHeader = document.getElementById('ranking-header');
-            const main = document.getElementById('main-container');
-            const btnExit = document.getElementById('btn-exit-tv');
-            const tvTitle = document.getElementById('tv-title-display');
-
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(e => {});
-            } else if (document.documentElement.webkitRequestFullscreen) {
-                document.documentElement.webkitRequestFullscreen();
-            }
-            
-            header.classList.add('hidden');
-            footer.classList.add('hidden');
-            rankingHeader.classList.add('hidden');
-            btnExit.classList.remove('hidden');
-            btnExit.classList.add('flex');
-            tvTitle.classList.remove('hidden');
-            
-            main.classList.remove('max-w-7xl', 'px-4', 'sm:px-6', 'lg:px-8', 'py-8');
-            main.classList.add('max-w-full', 'px-2', 'py-2');
-
-            startTVCycle();
-        }
-
-        function exitTVMode() {
-            if (tvModeInterval) {
-                clearInterval(tvModeInterval);
-                tvModeInterval = null;
-            }
-
-            if (document.fullscreenElement && document.exitFullscreen) {
-                document.exitFullscreen().catch(e => {});
-            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            }
-
-            const header = document.getElementById('main-header');
-            const footer = document.getElementById('main-footer');
-            const rankingHeader = document.getElementById('ranking-header');
-            const main = document.getElementById('main-container');
-            const btnExit = document.getElementById('btn-exit-tv');
-            const tvTitle = document.getElementById('tv-title-display');
-
-            header.classList.remove('hidden');
-            footer.classList.remove('hidden');
-            rankingHeader.classList.remove('hidden');
-            btnExit.classList.add('hidden');
-            btnExit.classList.remove('flex');
-            tvTitle.classList.add('hidden');
-            
-            main.classList.remove('max-w-full', 'px-2', 'py-2');
-            main.classList.add('max-w-7xl', 'px-4', 'sm:px-6', 'lg:px-8', 'py-8');
-            
-            document.getElementById('filter-naipe').value = "Todos";
-            document.getElementById('filter-bloco').value = "Geral";
-            renderLeaderboard();
-        }
-
-        function startTVCycle() {
-            tvStateIndex = 0;
-            applyTVState();
-            if (tvModeInterval) clearInterval(tvModeInterval);
-            
-            tvModeInterval = setInterval(() => {
-                tvStateIndex = (tvStateIndex + 1) % tvStatesNormal.length;
-                applyTVState();
-            }, 10000); 
-        }
-
-        async function applyTVState() {
-            const state = tvStatesNormal[tvStateIndex];
-            const activeBlockInfo = getCurrentOrLastActiveBlock();
-            
-            document.getElementById('filter-modalidade').value = state.mod;
-            document.getElementById('filter-naipe').value = state.naipe;
-
-            if (activeBlockInfo.active) {
-                document.getElementById('filter-bloco').value = activeBlockInfo.name;
-                document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - " + activeBlockInfo.name.toUpperCase();
-            } else {
-                document.getElementById('filter-bloco').value = "Geral";
-                document.getElementById('tv-subtitle').innerText = "DESAFIO VIRTUAL - RANKING GERAL";
-            }
-            document.getElementById('tv-badge').innerText = "RANKING OFICIAL ATUALIZADO";
-            
-            document.getElementById('tv-title-mod').innerText = state.modName;
-            document.getElementById('tv-title-naipe').innerText = state.naipeName;
-            
-            renderLeaderboard();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            refreshUIComponents();
-            
-            if (isAdminLoggedIn) renderAdminBlocks();
-            
-            const blocoSelect = document.getElementById('admin-bloco');
-            if (blocoSelect) {
-                blocoSelect.value = getCurrentOrLastActiveBlock().name;
-                checkBlocoActivityForForm();
-            }
-
-            fetchRecords();
-
-            _supabase
-                .channel('public:records')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'records' }, () => {
-                    fetchRecords();
-                })
-                .subscribe();
-        });
-    </script>
+    <!-- painel -->
+    <div id="admin-panel" class="hidden space-y-6">
+      <div class="card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <label class="lbl !mb-0">Desafio</label>
+          <select id="a-desafio" class="inp !w-auto !py-2 font-bold" onchange="selectAdminDesafio(this.value)"></select>
+          <button class="btn btn-sec" onclick="newDesafio()"><i class="fa-solid fa-plus"></i>Novo desafio</button>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-500" id="a-user"></span>
+          <button class="btn btn-sec" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i>Sair</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" data-atab="lancar" onclick="switchATab('lancar')"><i class="fa-solid fa-stopwatch"></i>Lançar resultado</button>
+        <button class="btn" data-atab="registros" onclick="switchATab('registros')"><i class="fa-solid fa-list"></i>Registros</button>
+        <button class="btn" data-atab="painel" onclick="switchATab('painel')"><i class="fa-solid fa-chart-column"></i>Painel</button>
+        <button class="btn" data-atab="config" onclick="switchATab('config')"><i class="fa-solid fa-gear"></i>Configurar desafio</button>
+      </div>
+
+      <!-- LANÇAR -->
+      <div id="atab-lancar" class="atab grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="rec-form" class="card p-6 space-y-4 lg:col-span-2" onsubmit="saveRecord(event)">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-cob-dark" id="rec-title">Novo registro</h3>
+            <button type="button" id="rec-cancel" class="btn btn-sec hidden" onclick="resetRecForm()">Cancelar edição</button>
+          </div>
+          <input type="hidden" id="rec-id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="rec-cred-wrap">
+              <label class="lbl">Credencial</label>
+              <div class="flex gap-2">
+                <input id="rec-cred" class="inp" placeholder="opcional">
+                <button type="button" class="btn btn-sec" onclick="openScanner()" title="Ler código"><i class="fa-solid fa-qrcode"></i></button>
+              </div>
+            </div>
+            <div><label class="lbl">Nome completo</label><input id="rec-atleta" class="inp uppercase" required list="dl-atletas" onchange="autofillAthlete()"></div>
+            <div><label class="lbl">Naipe</label><select id="rec-naipe" class="inp"></select></div>
+            <div><label class="lbl">Perfil</label><select id="rec-perfil" class="inp"></select></div>
+            <div><label class="lbl">Modalidade</label><select id="rec-mod" class="inp" onchange="updateRecResultField()"></select></div>
+            <div><label class="lbl">Bloco / período</label><select id="rec-bloco" class="inp" onchange="updateRecResultField()"></select></div>
+          </div>
+          <div id="rec-res-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="lbl" id="rec-res-label">Resultado</label><input id="rec-res" class="inp font-mono text-lg font-bold" autocomplete="off"></div>
+            <div><label class="lbl">Print do resultado</label><input id="rec-print" type="file" accept="image/*" class="inp !py-2 text-sm"></div>
+          </div>
+          <div id="rec-presenca" class="hidden text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3">
+            <i class="fa-solid fa-circle-info mr-1"></i>Este bloco não está ativo: o registro será salvo como <b>PRESENÇA</b> (conta no painel de participação, não no ranking).
+            <label class="flex items-center gap-2 mt-2 font-semibold"><input type="checkbox" id="rec-force" onchange="updateRecResultField()"> Lançar resultado mesmo assim (correção)</label>
+          </div>
+          <div><label class="lbl">Observação</label><input id="rec-obs" class="inp" placeholder="opcional"></div>
+          <button id="rec-save" class="btn btn-pri w-full justify-center py-3"><i class="fa-solid fa-floppy-disk"></i><span>Salvar registro</span></button>
+        </form>
+        <div class="card p-6 space-y-4">
+          <h3 class="text-lg font-black text-cob-dark">Blocos do desafio</h3>
+          <div id="blocos-status" class="space-y-3"></div>
+          <p class="text-xs text-slate-500">Datas e modo (automático/manual) em "Configurar desafio".</p>
+        </div>
+        <datalist id="dl-atletas"></datalist>
+      </div>
+
+      <!-- REGISTROS -->
+      <div id="atab-registros" class="atab hidden card p-6 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 justify-between">
+          <input id="r-search" class="inp md:!w-80" placeholder="Buscar nome ou credencial" oninput="renderAdminRecords()">
+          <div class="flex gap-2 flex-wrap">
+            <select id="r-mod" class="inp !w-auto !py-2" onchange="renderAdminRecords()"></select>
+            <button class="btn btn-sec" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i>CSV</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-500 border-b"><tr><th class="py-2 px-2">Data</th><th class="px-2">Nome</th><th class="px-2">Cred.</th><th class="px-2">Naipe</th><th class="px-2">Perfil</th><th class="px-2">Modalidade</th><th class="px-2">Bloco</th><th class="px-2 text-right">Resultado</th><th class="px-2 text-right">Ações</th></tr></thead>
+            <tbody id="r-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p id="r-count" class="text-xs text-slate-500"></p>
+      </div>
+
+      <!-- PAINEL -->
+      <div id="atab-painel" class="atab hidden space-y-6">
+        <div id="kpis" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card p-6"><h4 class="font-black text-cob-dark mb-3">Participações por modalidade</h4><canvas id="ch-mod" height="220"></canvas></div>
+          <div class="card p-6"><h4 class="font-black text-cob-dark mb-3">Participações por bloco</h4><canvas id="ch-bloco" height="220"></canvas></div>
+          <div class="card p-6"><h4 class="font-black text-cob-dark mb-3">Participações por perfil</h4><canvas id="ch-perfil" height="220"></canvas></div>
+          <div class="card p-6 space-y-3">
+            <h4 class="font-black text-cob-dark">Relatórios</h4>
+            <button class="btn btn-pri w-full justify-center" onclick="pdfRanking(3)"><i class="fa-solid fa-medal"></i>PDF pódio (top 3 por modalidade e naipe)</button>
+            <button class="btn btn-sec w-full justify-center" onclick="pdfRanking(0)"><i class="fa-solid fa-file-pdf"></i>PDF ranking completo</button>
+            <button class="btn btn-sec w-full justify-center" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i>Todos os registros (CSV)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <form id="atab-config" class="atab hidden card p-6 space-y-6" onsubmit="saveDesafio(event)">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-cob-dark" id="cfg-title">Configurar desafio</h3>
+          <label class="flex items-center gap-2 font-bold text-sm"><input type="checkbox" id="cfg-publicado"> Publicado no site</label>
+        </div>
+        <input type="hidden" id="cfg-id">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="lbl">Nome</label><input id="cfg-nome" class="inp" required placeholder="Desafio Virtual"></div>
+          <div><label class="lbl">Subtítulo</label><input id="cfg-sub" class="inp" placeholder="Jogos da Juventude 2026"></div>
+          <div><label class="lbl">Endereço (slug)</label><input id="cfg-slug" class="inp font-mono" required pattern="[a-z0-9\-]+" placeholder="jogos-da-juventude-2026"></div>
+          <div><label class="lbl">Local</label><input id="cfg-local" class="inp" placeholder="Cidade (UF)"></div>
+          <div class="md:col-span-2"><label class="lbl">Descrição</label><textarea id="cfg-desc" class="inp" rows="2"></textarea></div>
+          <div><label class="lbl">Logo (arquivo ou URL)</label><input id="cfg-logo" class="inp" placeholder="logojj.png"></div>
+          <div><label class="lbl">Imagem de destaque (arquivo ou URL)</label><input id="cfg-img" class="inp" placeholder="mascote.png"></div>
+          <div><label class="lbl">Cor principal</label><input id="cfg-cor" type="color" class="inp !p-1 h-11"></div>
+          <div><label class="lbl">Ordem na lista</label><input id="cfg-ordem" type="number" class="inp" value="0"></div>
+          <div><label class="lbl">Naipes (separados por vírgula)</label><input id="cfg-naipes" class="inp" placeholder="MAS, FEM"></div>
+          <div><label class="lbl">Perfis (separados por vírgula)</label><input id="cfg-perfis" class="inp" placeholder="Atleta, Público Geral"></div>
+          <label class="flex items-center gap-2 font-semibold text-sm"><input type="checkbox" id="cfg-cred"> Usar credencial (com leitor de QR/código de barras)</label>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between"><h4 class="font-black text-cob-dark">Modalidades</h4><button type="button" class="btn btn-sec" onclick="addModRow()"><i class="fa-solid fa-plus"></i>Modalidade</button></div>
+          <div id="cfg-mods" class="space-y-3"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between"><h4 class="font-black text-cob-dark">Blocos / períodos</h4><button type="button" class="btn btn-sec" onclick="addBlocoRow()"><i class="fa-solid fa-plus"></i>Bloco</button></div>
+          <p class="text-xs text-slate-500">Automático: ativo entre início e fim (horário de Brasília). Manual: você liga e desliga.</p>
+          <div id="cfg-blocos" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-between pt-2 border-t border-slate-100">
+          <button type="button" id="cfg-del" class="btn btn-red" onclick="deleteDesafio()"><i class="fa-solid fa-trash"></i>Excluir desafio</button>
+          <button class="btn btn-pri px-8"><i class="fa-solid fa-floppy-disk"></i>Salvar desafio</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer id="main-footer" class="bg-white border-t border-slate-200 py-8 mt-16 text-slate-600">
+  <div class="max-w-7xl mx-auto px-4 text-center text-sm space-y-1">
+    <p class="font-semibold">Desafios Virtuais · CVB Competições Virtuais Brasileiras</p>
+    <p class="text-xs text-slate-400">Sistema oficial de cronometragem e apuração técnica.</p>
+  </div>
+</footer>
+
+<button id="btn-exit-tv" onclick="stopTV()" class="hidden fixed bottom-4 right-4 z-[9999] bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-2xl text-sm font-bold"><i class="fa-solid fa-xmark mr-2"></i>Sair do Modo TV</button>
+
+<div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4">
+  <div class="bg-white max-w-sm w-full p-6 rounded-3xl shadow-2xl text-center space-y-4">
+    <div id="modal-icon" class="w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl"></div>
+    <h3 id="modal-title" class="text-xl font-black text-slate-900"></h3>
+    <p id="modal-msg" class="text-slate-600 text-sm"></p>
+    <div id="modal-actions" class="flex gap-2 justify-center"></div>
+  </div>
+</div>
+
+<div id="scanner-modal" class="fixed inset-0 bg-slate-900/70 z-[9999] hidden items-center justify-center p-4">
+  <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4">
+    <div class="flex justify-between items-center"><h3 class="font-black">Ler credencial</h3><button onclick="closeScanner()" class="text-slate-500 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
+    <p class="text-xs text-center text-slate-500">Aponte a câmera para o QR Code ou código de barras.</p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://vmdvunvvphkglnoeknjj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WB_Reg-TuFE8KD8QvwBHiw_1EOotbdq';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const PRESENCA = 'PRESENÇA';
+const TIPOS = { tempo: { label: 'Tempo', ph: 'MM:SS.d ou HH:MM:SS', asc: true }, pontos: { label: 'Pontos', ph: 'Ex: 1500', asc: false }, distancia: { label: 'Distância (km)', ph: 'Ex: 42,2', asc: false } };
+
+let desafios = [];          // desafios visíveis
+let cur = null;             // desafio aberto (público)
+let registros = [];         // registros do desafio aberto / do admin
+let session = null, isAdmin = false, adminDesafio = null, aTab = 'lancar';
+let rtChannel = null, tvTimer = null, tvIdx = 0, charts = {}, scanner = null, loginMode = 'login';
+
+// ---------- utilidades ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+const NAIPE_NOME = { MAS: 'MASCULINO', FEM: 'FEMININO', MISTO: 'MISTO' };
+function modsOf(d) { return Array.isArray(d?.modalidades) ? d.modalidades : []; }
+function modById(d, id) { return modsOf(d).find(m => m.id === id) || { id, nome: id, tipo: 'tempo' }; }
+function slugify(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+function parseResult(txt, tipo) {
+  const t = String(txt || '').trim().replace(',', '.');
+  if (!t) return null;
+  if (tipo === 'tempo') {
+    const parts = t.split(':');
+    if (parts.length > 3 || parts.some(p => p === '' || isNaN(Number(p)))) return null;
+    let s = 0; for (const p of parts) s = s * 60 + Number(p);
+    return s > 0 ? Math.round(s * 1000) / 1000 : null;
+  }
+  const n = Number(t); return isNaN(n) ? null : n;
+}
+function fmtResult(r, d) {
+  if (r.resultado === PRESENCA) return PRESENCA;
+  const tipo = modById(d, r.modalidade).tipo;
+  if (tipo === 'pontos') return `${r.resultado} pts`;
+  if (tipo === 'distancia') return `${String(r.resultado).replace('.', ',')} km`;
+  return r.resultado;
+}
+function fmtDate(iso) { const d = new Date(iso); return isNaN(d) ? '-' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function assetUrl(p) { return p || ''; }
+function printUrl(path) { return path ? sb.storage.from('dv-prints').getPublicUrl(path).data.publicUrl : ''; }
+
+function blocoStatus(b) {
+  if (!b) return 'Encerrado';
+  if (b.modo === 'manual') return b.status === 'Ativo' ? 'Ativo' : 'Encerrado';
+  const now = new Date(), s = new Date(b.inicio), e = new Date(b.fim);
+  if (b.inicio && now < s) return 'Aguardando';
+  if (b.fim && now > e) return 'Encerrado';
+  return (b.inicio || b.fim) ? 'Ativo' : 'Encerrado';
+}
+function activeBloco(d) { return (d?.blocos || []).find(b => blocoStatus(b) === 'Ativo') || null; }
+const STATUS_CLS = { Ativo: 'bg-emerald-100 text-emerald-700', Aguardando: 'bg-amber-100 text-amber-700', Encerrado: 'bg-slate-200 text-slate-600' };
+
+function bestPerAthlete(recs, d, modId) {
+  const asc = TIPOS[modById(d, modId).tipo]?.asc ?? true;
+  const best = new Map();
+  recs.filter(r => r.modalidade === modId && r.resultado !== PRESENCA && r.valor != null).forEach(r => {
+    const key = (r.credencial || '').trim() || ((r.atleta || '').trim().toUpperCase() + '|' + (r.naipe || ''));
+    const b = best.get(key);
+    if (!b || (asc ? r.valor < b.valor : r.valor > b.valor)) best.set(key, r);
+  });
+  return [...best.values()].sort((a, b) => asc ? a.valor - b.valor : b.valor - a.valor);
+}
+
+function modal(title, msg, type = 'success', actions = null) {
+  const ic = { success: ['bg-emerald-50 text-emerald-600', 'fa-check'], error: ['bg-red-50 text-red-600', 'fa-triangle-exclamation'], ask: ['bg-amber-50 text-amber-600', 'fa-question'] }[type];
+  $('modal-icon').className = `w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl ${ic[0]}`;
+  $('modal-icon').innerHTML = `<i class="fa-solid ${ic[1]}"></i>`;
+  $('modal-title').textContent = title; $('modal-msg').textContent = msg;
+  const box = $('modal-actions'); box.innerHTML = '';
+  (actions || [{ label: 'OK', cls: 'btn-pri' }]).forEach(a => {
+    const b = document.createElement('button'); b.className = `btn ${a.cls || 'btn-sec'}`; b.textContent = a.label;
+    b.onclick = () => { closeModal(); a.fn && a.fn(); }; box.appendChild(b);
+  });
+  $('modal').classList.remove('hidden'); $('modal').classList.add('flex');
+}
+function closeModal() { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); }
+function confirmBox(title, msg, fn) { modal(title, msg, 'ask', [{ label: 'Cancelar' }, { label: 'Confirmar', cls: 'btn-red', fn }]); }
+
+// ---------- roteamento ----------
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [p1, p2] = h.split('/');
+  stopTV(true);
+  ['view-home', 'view-desafio', 'view-admin'].forEach(v => $(v).classList.add('hidden'));
+  $('nav-home').className = 'btn ' + (p1 === 'admin' ? 'tab-off' : 'tab-on');
+  $('nav-admin').className = 'btn ' + (p1 === 'admin' ? 'tab-on' : 'tab-off');
+  if (p1 === 'admin') { setBrand(null); $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
+  if (p1 === 'd' && p2) { openDesafio(p2); return; }
+  setBrand(null); $('view-home').classList.remove('hidden'); renderHome();
+}
+window.addEventListener('hashchange', route);
+
+function setBrand(d) {
+  document.documentElement.style.setProperty('--acc', d?.cor || '#004A80');
+  const logo = $('brand-logo');
+  if (d?.logo_url) { logo.src = assetUrl(d.logo_url); logo.classList.remove('hidden'); $('brand-mark').classList.add('hidden'); logo.onerror = () => { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }; }
+  else { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }
+  $('brand-title').textContent = d ? d.nome.toUpperCase() : 'DESAFIOS VIRTUAIS';
+  $('brand-sub').textContent = d ? (d.subtitulo || 'Desafios Virtuais') : 'Competições Virtuais Brasileiras';
+  document.title = d ? `${d.nome}${d.subtitulo ? ' | ' + d.subtitulo : ''}` : 'Desafios Virtuais | CVB';
+}
+
+// ---------- dados ----------
+async function loadDesafios() {
+  const { data, error } = await sb.from('dv_desafios').select('*').order('ordem').order('created_at', { ascending: false });
+  if (!error) desafios = data || [];
+  return desafios;
+}
+async function loadRegistros(desafioId) {
+  let all = [], from = 0;
+  for (;;) {
+    const { data, error } = await sb.from('dv_registros').select('*').eq('desafio_id', desafioId).order('created_at', { ascending: false }).range(from, from + 999);
+    if (error || !data) break;
+    all = all.concat(data); if (data.length < 1000) break; from += 1000;
+  }
+  return all;
+}
+function subscribe(desafioId, cb) {
+  if (rtChannel) sb.removeChannel(rtChannel);
+  rtChannel = sb.channel('dv-' + desafioId)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_registros', filter: `desafio_id=eq.${desafioId}` }, cb)
+    .subscribe();
+}
+
+// ---------- home ----------
+async function renderHome() {
+  const grid = $('desafios-grid');
+  grid.innerHTML = '<p class="text-slate-400">Carregando desafios…</p>';
+  await loadDesafios();
+  const pub = desafios.filter(d => d.publicado);
+  if (!pub.length) { grid.innerHTML = '<div class="card p-8 text-center text-slate-500 md:col-span-3">Nenhum desafio publicado ainda.</div>'; return; }
+  grid.innerHTML = pub.map(d => {
+    const ab = activeBloco(d);
+    const st = ab ? `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Ativo}">EM ANDAMENTO · ${esc(ab.nome)}</span>` : `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Encerrado}">${(d.blocos || []).some(b => blocoStatus(b) === 'Aguardando') ? 'EM BREVE' : 'ENCERRADO'}</span>`;
+    return `<a href="#/d/${esc(d.slug)}" class="card overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all block">
+      <div class="h-36 flex items-center justify-between px-6 text-white" style="background:linear-gradient(135deg, ${esc(d.cor)}, #002B49)">
+        ${d.logo_url ? `<img src="${esc(assetUrl(d.logo_url))}" class="h-20 w-auto object-contain bg-white/90 rounded-xl p-2" onerror="this.remove()">` : '<i class="fa-solid fa-flag-checkered text-5xl opacity-80"></i>'}
+        ${d.imagem_url ? `<img src="${esc(assetUrl(d.imagem_url))}" class="h-28 w-auto object-contain" onerror="this.remove()">` : ''}
+      </div>
+      <div class="p-6 space-y-3">
+        <div>${st}</div>
+        <h3 class="text-xl font-black text-cob-dark leading-tight">${esc(d.nome)}<br><span class="text-base text-slate-500">${esc(d.subtitulo || '')}</span></h3>
+        <p class="text-sm text-slate-600">${esc(modsOf(d).map(m => m.nome).join(' · '))}</p>
+        ${d.local ? `<p class="text-xs text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${esc(d.local)}</p>` : ''}
+      </div></a>`;
+  }).join('');
+}
+
+// ---------- página do desafio ----------
+async function openDesafio(slug) {
+  if (!desafios.length) await loadDesafios();
+  cur = desafios.find(d => d.slug === slug);
+  if (!cur) { await loadDesafios(); cur = desafios.find(d => d.slug === slug); }
+  if (!cur) { location.hash = '#/'; return; }
+  setBrand(cur);
+  $('view-desafio').classList.remove('hidden');
+  const ab = activeBloco(cur);
+  $('d-hero').style.background = `linear-gradient(135deg, #002B49, ${cur.cor})`;
+  $('d-hero').innerHTML = `<div class="absolute -right-10 -bottom-10 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
+    <div class="relative z-10 grid md:grid-cols-12 gap-6 items-center">
+      <div class="md:col-span-8 space-y-4">
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-tight">${esc(cur.nome.toUpperCase())}<br><span class="text-cob-gold">${esc((cur.subtitulo || '').toUpperCase())}</span></h1>
+        ${cur.descricao ? `<p class="text-slate-200 max-w-2xl">${esc(cur.descricao)}</p>` : ''}
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          ${ab ? `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(ab.nome)} em andamento</span>` : ''}
+          ${cur.local ? `<span class="bg-white/10 px-3 py-1 rounded-full"><i class="fa-solid fa-location-dot mr-1"></i>${esc(cur.local)}</span>` : ''}
+        </div>
+      </div>
+      <div class="md:col-span-4 flex justify-center">${cur.imagem_url ? `<img src="${esc(assetUrl(cur.imagem_url))}" class="max-h-64 w-auto object-contain drop-shadow-2xl" onerror="this.remove()">` : ''}</div>
+    </div>`;
+  const mods = modsOf(cur);
+  $('d-mods').className = `no-tv grid grid-cols-1 md:grid-cols-${Math.min(Math.max(mods.length, 1), 4)} gap-6`;
+  $('d-mods').innerHTML = mods.map(m => `<button onclick="pickMod('${esc(m.id)}')" class="card p-5 text-left hover:shadow-lg hover:-translate-y-1 transition-all">
+      ${m.imagem ? `<img src="${esc(assetUrl(m.imagem))}" class="w-full h-40 object-cover rounded-xl mb-4" onerror="this.remove()">` : ''}
+      <h4 class="font-black text-lg text-cob-dark flex justify-between items-center"><span>${esc(m.nome)}</span><i class="fa-solid fa-arrow-right acc-text"></i></h4>
+      <p class="text-sm text-slate-600 mt-1">${esc(m.descricao || '')}</p></button>`).join('');
+  fillSelect($('f-mod'), mods.map(m => [m.id, m.nome]));
+  fillSelect($('f-naipe'), [['Todos', 'Todos os naipes'], ...(cur.naipes || []).map(n => [n, NAIPE_NOME[n] ? `${NAIPE_NOME[n][0]}${NAIPE_NOME[n].slice(1).toLowerCase()} (${n})` : n])]);
+  fillSelect($('f-bloco'), [['Geral', 'Ranking geral (todos os blocos)'], ...(cur.blocos || []).map(b => [b.nome, b.nome])]);
+  fillSelect($('f-perfil'), [['Todos', 'Todos os perfis'], ...(cur.perfis || []).map(p => [p, p])]);
+  $('ranking-body').innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Carregando…</td></tr>';
+  const id = cur.id;
+  registros = await loadRegistros(id);
+  if (cur?.id !== id) return;
+  renderRanking();
+  subscribe(id, async () => { if (cur?.id === id) { registros = await loadRegistros(id); renderRanking(); } });
+}
+function fillSelect(sel, opts, keep = true) {
+  const v = sel.value; sel.innerHTML = opts.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
+  if (keep && opts.some(o => o[0] === v)) sel.value = v;
+}
+function pickMod(id) { $('f-mod').value = id; renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
+
+function renderRanking() {
+  if (!cur) return;
+  const modId = $('f-mod').value, naipe = $('f-naipe').value, bloco = $('f-bloco').value, perfil = $('f-perfil').value;
+  const mod = modById(cur, modId);
+  $('th-res').textContent = TIPOS[mod.tipo]?.label || 'Resultado';
+  let recs = registros;
+  if (naipe !== 'Todos') recs = recs.filter(r => r.naipe === naipe);
+  if (bloco !== 'Geral') recs = recs.filter(r => r.bloco === bloco);
+  if (perfil !== 'Todos') recs = recs.filter(r => r.perfil === perfil);
+  let rows = bestPerAthlete(recs, cur, modId);
+  if (document.body.classList.contains('tv')) rows = rows.slice(0, 10);
+  if (!rows.length) { $('ranking-body').innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Nenhum resultado registrado para este filtro.</td></tr>'; return; }
+  const medal = ['bg-amber-100 text-amber-700 border-amber-300', 'bg-slate-200 text-slate-700 border-slate-300', 'bg-orange-100 text-orange-800 border-orange-200'];
+  $('ranking-body').innerHTML = rows.map((r, i) => `<tr class="hover:bg-slate-50">
+    <td class="py-4 px-4 text-center"><span class="${i < 3 ? 'inline-block min-w-[2.5rem] px-3 py-1 rounded-full border font-black ' + medal[i] : 'font-bold text-slate-500'}">${i + 1}º</span></td>
+    <td class="py-4 px-4 font-bold text-slate-900">${esc(r.atleta)}</td>
+    <td class="py-4 px-4 text-slate-500 font-semibold">${esc(r.naipe || '-')}</td>
+    <td class="py-4 px-4 text-slate-600">${esc(r.perfil || '-')}</td>
+    <td class="py-4 px-4 text-slate-500">${esc(r.bloco || '-')}</td>
+    <td class="py-4 px-4 text-right font-mono font-black ${mod.tipo === 'pontos' ? 'text-purple-600' : 'text-emerald-600'}">${esc(fmtResult(r, cur))}</td></tr>`).join('');
+}
+
+// ---------- modo TV ----------
+function tvStates() {
+  const naipes = (cur?.naipes || []).length ? cur.naipes : ['Todos'];
+  return modsOf(cur).flatMap(m => naipes.map(n => ({ mod: m, naipe: n })));
+}
+function startTV() {
+  if (!cur || !tvStates().length) return;
+  document.body.classList.add('tv'); $('btn-exit-tv').classList.remove('hidden');
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  $('tv-logo').src = assetUrl(cur.logo_url || ''); $('tv-img').src = assetUrl(cur.imagem_url || '');
+  $('tv-logo').style.display = cur.logo_url ? '' : 'none'; $('tv-img').style.display = cur.imagem_url ? '' : 'none';
+  tvIdx = 0; applyTV(); clearInterval(tvTimer); tvTimer = setInterval(() => { tvIdx++; applyTV(); }, 10000);
+}
+function applyTV() {
+  const st = tvStates(); const s = st[tvIdx % st.length];
+  $('f-mod').value = s.mod.id; $('f-naipe').value = s.naipe; $('f-perfil').value = 'Todos';
+  const ab = activeBloco(cur);
+  $('f-bloco').value = ab ? ab.nome : 'Geral';
+  $('tv-sub').textContent = `${cur.nome} ${cur.subtitulo || ''}`.toUpperCase() + (ab ? ` · ${ab.nome.toUpperCase()}` : ' · RANKING GERAL');
+  $('tv-mod').textContent = s.mod.nome.toUpperCase();
+  $('tv-naipe').textContent = NAIPE_NOME[s.naipe] || s.naipe.toUpperCase();
+  renderRanking();
+}
+function stopTV(silent) {
+  clearInterval(tvTimer); tvTimer = null;
+  if (!document.body.classList.contains('tv')) return;
+  document.body.classList.remove('tv'); $('btn-exit-tv').classList.add('hidden');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!silent) { $('f-naipe').value = 'Todos'; $('f-bloco').value = 'Geral'; renderRanking(); }
+}
+
+// ---------- autenticação ----------
+function setLoginMode(m) {
+  loginMode = m;
+  $('login-pass-wrap').classList.toggle('hidden', m === 'reset');
+  $('login-pass').required = m !== 'reset';
+  $('login-title').textContent = { login: 'Painel Técnico', signup: 'Primeiro acesso', reset: 'Recuperar senha' }[m];
+  $('login-hint').textContent = { login: 'Entre com o e-mail de administrador.', signup: 'Crie sua senha (mín. 8 caracteres). Você receberá um e-mail de confirmação.', reset: 'Enviaremos um link para criar uma nova senha.' }[m];
+  $('login-btn').querySelector('span').textContent = { login: 'Entrar', signup: 'Criar senha', reset: 'Enviar link' }[m];
+  $('login-pass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  $('login-msg').classList.add('hidden');
+}
+function loginMsg(t, ok) { const e = $('login-msg'); e.textContent = t; e.className = 'text-sm text-center ' + (ok ? 'text-emerald-600' : 'text-red-600'); }
+async function doLogin(e) {
+  e.preventDefault();
+  const email = $('login-email').value.trim().toLowerCase(), password = $('login-pass').value;
+  const redirectTo = location.origin + location.pathname + '#/admin';
+  let res;
+  if (loginMode === 'login') res = await sb.auth.signInWithPassword({ email, password });
+  else if (loginMode === 'signup') {
+    if (password.length < 8) return loginMsg('A senha precisa ter pelo menos 8 caracteres.');
+    res = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+    if (!res.error) { if (res.data.session) return; setLoginMode('login'); return loginMsg('Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.', true); }
+  } else {
+    res = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+    if (!res.error) return loginMsg('Se o e-mail estiver cadastrado, o link foi enviado.', true);
+  }
+  if (res.error) loginMsg(/Invalid login/i.test(res.error.message) ? 'E-mail ou senha incorretos.' : /not confirmed/i.test(res.error.message) ? 'Confirme seu e-mail pelo link recebido antes de entrar.' : res.error.message);
+}
+async function saveNewPassword(e) {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $('newpass').value });
+  if (error) return modal('Erro', error.message, 'error');
+  $('admin-newpass').classList.add('hidden'); modal('Pronto', 'Senha atualizada.'); renderAdmin();
+}
+async function doLogout() { await sb.auth.signOut(); session = null; isAdmin = false; renderAdmin(); }
+async function refreshSession() {
+  const { data } = await sb.auth.getSession(); session = data.session;
+  if (session) { const { data: ok } = await sb.rpc('dv_is_admin'); isAdmin = !!ok; } else isAdmin = false;
+}
+let recovering = false;
+sb.auth.onAuthStateChange(async (ev) => {
+  if (ev === 'PASSWORD_RECOVERY') { recovering = true; location.hash = '#/admin'; }
+  if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'PASSWORD_RECOVERY') {
+    await refreshSession();
+    if (location.hash.startsWith('#/admin')) renderAdmin();
+  }
+});
+
+// ---------- admin ----------
+async function renderAdmin() {
+  ['admin-login', 'admin-panel', 'admin-denied', 'admin-newpass'].forEach(id => $(id).classList.add('hidden'));
+  if (recovering) { $('admin-newpass').classList.remove('hidden'); recovering = false; return; }
+  await refreshSession();
+  if (!session) { $('admin-login').classList.remove('hidden'); return; }
+  if (!isAdmin) { $('admin-denied').classList.remove('hidden'); return; }
+  $('admin-panel').classList.remove('hidden');
+  $('a-user').textContent = session.user.email;
+  await loadDesafios();
+  const keep = adminDesafio?.id;
+  fillSelect($('a-desafio'), desafios.map(d => [d.id, `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}${d.publicado ? '' : ' (rascunho)'}`]), false);
+  if (!desafios.length) { newDesafio(); return; }
+  await selectAdminDesafio(keep && desafios.some(d => d.id === keep) ? keep : desafios[0].id);
+}
+async function selectAdminDesafio(id) {
+  adminDesafio = desafios.find(d => d.id === id); $('a-desafio').value = id;
+  ['lancar', 'registros', 'painel'].forEach(t => document.querySelector(`[data-atab="${t}"]`).disabled = false);
+  registros = await loadRegistros(id);
+  subscribe(id, async () => { if (adminDesafio?.id === id) { registros = await loadRegistros(id); refreshAdminTab(); } });
+  setupRecForm(); fillConfig(adminDesafio); switchATab(aTab);
+}
+function switchATab(t) {
+  aTab = t;
+  document.querySelectorAll('[data-atab]').forEach(b => b.className = 'btn ' + (b.dataset.atab === t ? 'tab-on' : 'tab-off bg-white border border-slate-200'));
+  document.querySelectorAll('.atab').forEach(el => el.classList.add('hidden'));
+  $('atab-' + t).classList.remove('hidden');
+  refreshAdminTab();
+}
+function refreshAdminTab() {
+  if (aTab === 'lancar') { renderBlocosStatus(); updateAthleteList(); }
+  if (aTab === 'registros') renderAdminRecords();
+  if (aTab === 'painel') renderPainel();
+}
+
+// lançar
+function setupRecForm() {
+  const d = adminDesafio; if (!d) return;
+  $('rec-cred-wrap').classList.toggle('hidden', !d.pede_credencial);
+  fillSelect($('rec-naipe'), (d.naipes || []).map(n => [n, n]));
+  fillSelect($('rec-perfil'), (d.perfis || []).map(p => [p, p]));
+  fillSelect($('rec-mod'), modsOf(d).map(m => [m.id, m.nome]));
+  fillSelect($('rec-bloco'), [...(d.blocos || []).map(b => [b.nome, `${b.nome} (${blocoStatus(b)})`]), ['Ativação', 'Ativação / presença']], false);
+  const ab = activeBloco(d); $('rec-bloco').value = ab ? ab.nome : 'Ativação';
+  fillSelect($('r-mod'), [['Todas', 'Todas as modalidades'], ...modsOf(d).map(m => [m.id, m.nome])]);
+  resetRecForm(true);
+}
+function blocoAtivoSel() { const b = (adminDesafio?.blocos || []).find(x => x.nome === $('rec-bloco').value); return b && blocoStatus(b) === 'Ativo'; }
+function updateRecResultField() {
+  const mod = modById(adminDesafio, $('rec-mod').value), ativo = blocoAtivoSel(), force = $('rec-force').checked;
+  const show = ativo || force;
+  $('rec-presenca').classList.toggle('hidden', ativo);
+  $('rec-res-wrap').classList.toggle('hidden', !show);
+  $('rec-res').required = show;
+  $('rec-res-label').textContent = TIPOS[mod.tipo]?.label || 'Resultado';
+  $('rec-res').placeholder = TIPOS[mod.tipo]?.ph || '';
+}
+function resetRecForm(keepBloco) {
+  const bloco = $('rec-bloco').value;
+  $('rec-form').reset(); $('rec-id').value = '';
+  if (keepBloco) $('rec-bloco').value = bloco;
+  $('rec-title').textContent = 'Novo registro'; $('rec-cancel').classList.add('hidden');
+  updateRecResultField();
+}
+function updateAthleteList() {
+  const names = [...new Set(registros.map(r => r.atleta))].sort();
+  $('dl-atletas').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+}
+function autofillAthlete() {
+  const n = $('rec-atleta').value.trim().toUpperCase(); const r = registros.find(x => x.atleta === n);
+  if (r && !$('rec-id').value) { if (r.naipe) $('rec-naipe').value = r.naipe; if (r.perfil) $('rec-perfil').value = r.perfil; if (r.credencial && !$('rec-cred').value) $('rec-cred').value = r.credencial; }
+}
+function renderBlocosStatus() {
+  const bl = adminDesafio?.blocos || [];
+  $('blocos-status').innerHTML = bl.length ? bl.map(b => { const s = blocoStatus(b); return `<div class="flex items-center justify-between border border-slate-200 rounded-xl p-3">
+      <div><div class="font-bold">${esc(b.nome)}</div><div class="text-xs text-slate-500">${b.modo === 'manual' ? 'Manual' : `${fmtDate(b.inicio)} → ${fmtDate(b.fim)}`}</div></div>
+      <span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS[s]}">${s}</span></div>`; }).join('') : '<p class="text-sm text-slate-500">Nenhum bloco configurado.</p>';
+}
+async function saveRecord(e) {
+  e.preventDefault();
+  const d = adminDesafio, btn = $('rec-save'); if (!d) return;
+  const modId = $('rec-mod').value, tipo = modById(d, modId).tipo;
+  const show = blocoAtivoSel() || $('rec-force').checked;
+  let resultado = PRESENCA, valor = null;
+  if (show) {
+    valor = parseResult($('rec-res').value, tipo);
+    if (valor == null) return modal('Atenção', tipo === 'tempo' ? 'Tempo inválido. Use MM:SS.d (ex.: 1:32.4) ou HH:MM:SS.' : 'Valor inválido.', 'error');
+    resultado = tipo === 'tempo' ? $('rec-res').value.trim() : String(valor);
+  }
+  btn.disabled = true; btn.querySelector('span').textContent = 'Salvando…';
+  try {
+    let print_path;
+    const f = $('rec-print').files[0];
+    if (f) {
+      const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${d.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await sb.storage.from('dv-prints').upload(path, f, { contentType: f.type });
+      if (up.error) throw new Error('Falha ao enviar o print: ' + up.error.message);
+      print_path = path;
+    }
+    const row = { desafio_id: d.id, credencial: $('rec-cred').value.trim() || null, atleta: $('rec-atleta').value.trim().toUpperCase(), naipe: $('rec-naipe').value, perfil: $('rec-perfil').value, modalidade: modId, bloco: $('rec-bloco').value, resultado, valor, observacao: $('rec-obs').value.trim() || null };
+    if (print_path) row.print_path = print_path;
+    const id = $('rec-id').value;
+    const { error } = id ? await sb.from('dv_registros').update(row).eq('id', id) : await sb.from('dv_registros').insert(row);
+    if (error) throw error;
+    registros = await loadRegistros(d.id); updateAthleteList();
+    resetRecForm(true);
+    modal('Sucesso', id ? 'Registro atualizado.' : (resultado === PRESENCA ? 'Presença registrada.' : 'Resultado registrado.'));
+  } catch (err) { modal('Erro', err.message || 'Não foi possível salvar.', 'error'); }
+  btn.disabled = false; btn.querySelector('span').textContent = 'Salvar registro';
+}
+function editRecord(id) {
+  const r = registros.find(x => String(x.id) === String(id)); if (!r) return;
+  switchATab('lancar');
+  $('rec-id').value = r.id; $('rec-cred').value = r.credencial || ''; $('rec-atleta').value = r.atleta;
+  $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil; $('rec-mod').value = r.modalidade;
+  if (![...$('rec-bloco').options].some(o => o.value === r.bloco)) $('rec-bloco').insertAdjacentHTML('beforeend', `<option value="${esc(r.bloco)}">${esc(r.bloco)}</option>`);
+  $('rec-bloco').value = r.bloco; $('rec-obs').value = r.observacao || '';
+  $('rec-force').checked = r.resultado !== PRESENCA && !blocoAtivoSel();
+  updateRecResultField();
+  $('rec-res').value = r.resultado === PRESENCA ? '' : r.resultado;
+  $('rec-title').textContent = 'Editar registro'; $('rec-cancel').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteRecord(id) {
+  const r = registros.find(x => String(x.id) === String(id)); if (!r) return;
+  confirmBox('Excluir registro?', `${r.atleta} · ${modById(adminDesafio, r.modalidade).nome} · ${r.resultado}. Não dá para desfazer.`, async () => {
+    const { error } = await sb.from('dv_registros').delete().eq('id', id);
+    if (error) return modal('Erro', error.message, 'error');
+    if (r.print_path) await sb.storage.from('dv-prints').remove([r.print_path]);
+    registros = registros.filter(x => x.id !== r.id); renderAdminRecords();
+  });
+}
+function filteredAdminRecords() {
+  const q = $('r-search').value.trim().toUpperCase(), m = $('r-mod').value;
+  return registros.filter(r => (m === 'Todas' || r.modalidade === m) && (!q || (r.atleta || '').includes(q) || (r.credencial || '').toUpperCase().includes(q)));
+}
+function renderAdminRecords() {
+  const rows = filteredAdminRecords();
+  $('r-body').innerHTML = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">
+    <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${fmtDate(r.created_at)}</td>
+    <td class="px-2 font-bold">${esc(r.atleta)}${r.observacao ? ` <i class="fa-solid fa-comment text-slate-400" title="${esc(r.observacao)}"></i>` : ''}</td>
+    <td class="px-2 font-mono text-xs">${esc(r.credencial || '')}</td><td class="px-2">${esc(r.naipe || '')}</td><td class="px-2">${esc(r.perfil || '')}</td>
+    <td class="px-2">${esc(modById(adminDesafio, r.modalidade).nome)}</td><td class="px-2">${esc(r.bloco || '')}</td>
+    <td class="px-2 text-right font-mono font-bold ${r.resultado === PRESENCA ? 'text-slate-400' : 'text-emerald-600'}">${esc(fmtResult(r, adminDesafio))}</td>
+    <td class="px-2 text-right whitespace-nowrap">
+      ${r.print_path ? `<a href="${esc(printUrl(r.print_path))}" target="_blank" rel="noopener" class="text-cob-blue px-1" title="Ver print"><i class="fa-solid fa-image"></i></a>` : ''}
+      <button class="text-slate-600 px-1" onclick="editRecord('${r.id}')" title="Editar"><i class="fa-solid fa-pen"></i></button>
+      <button class="text-red-600 px-1" onclick="deleteRecord('${r.id}')" title="Excluir"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')
+    : '<tr><td colspan="9" class="py-8 text-center text-slate-400">Nenhum registro.</td></tr>';
+  $('r-count').textContent = `${rows.length} registro(s)`;
+}
+function exportCSV() {
+  const d = adminDesafio; if (!d) return;
+  const head = ['data', 'atleta', 'credencial', 'naipe', 'perfil', 'modalidade', 'bloco', 'resultado', 'observacao', 'print'];
+  const lines = [head.join(';'), ...registros.map(r => [fmtDate(r.created_at), r.atleta, r.credencial || '', r.naipe || '', r.perfil || '', modById(d, r.modalidade).nome, r.bloco || '', r.resultado || '', r.observacao || '', printUrl(r.print_path)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `registros-${d.slug}.csv`; a.click();
+}
+
+// painel
+function countBy(arr, fn) { const m = {}; arr.forEach(x => { const k = fn(x) || '-'; m[k] = (m[k] || 0) + 1; }); return m; }
+function drawBar(id, map) {
+  charts[id]?.destroy();
+  charts[id] = new Chart($(id), { type: 'bar', data: { labels: Object.keys(map), datasets: [{ data: Object.values(map), backgroundColor: adminDesafio?.cor || '#004A80', borderRadius: 6 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+}
+function renderPainel() {
+  const d = adminDesafio; if (!d) return;
+  const uniq = new Set(registros.map(r => (r.credencial || '').trim() || r.atleta + '|' + r.naipe)).size;
+  const res = registros.filter(r => r.resultado !== PRESENCA).length;
+  const kp = [['Participações', registros.length, 'fa-users'], ['Pessoas únicas', uniq, 'fa-id-card'], ['Resultados no ranking', res, 'fa-stopwatch'], ['Presenças', registros.length - res, 'fa-hand']];
+  $('kpis').innerHTML = kp.map(([l, v, i]) => `<div class="card p-5"><div class="text-xs font-black uppercase text-slate-500"><i class="fa-solid ${i} mr-1"></i>${l}</div><div class="text-3xl font-black text-cob-dark mt-1">${v}</div></div>`).join('');
+  drawBar('ch-mod', countBy(registros, r => modById(d, r.modalidade).nome));
+  drawBar('ch-bloco', countBy(registros, r => r.bloco));
+  drawBar('ch-perfil', countBy(registros, r => r.perfil));
+}
+function pdfRanking(top) {
+  const d = adminDesafio; if (!d) return;
+  const { jsPDF } = window.jspdf; const doc = new jsPDF();
+  doc.setFontSize(15); doc.text(`${d.nome}${d.subtitulo ? ' - ' + d.subtitulo : ''}`, 14, 16);
+  doc.setFontSize(10); doc.text(`${top ? 'Pódio' : 'Ranking completo'} · gerado em ${new Date().toLocaleString('pt-BR')}`, 14, 22);
+  let y = 28;
+  const naipes = (d.naipes || []).length ? d.naipes : [null];
+  modsOf(d).forEach(m => naipes.forEach(n => {
+    let rows = bestPerAthlete(n ? registros.filter(r => r.naipe === n) : registros, d, m.id);
+    if (top) rows = rows.slice(0, top);
+    if (!rows.length) return;
+    doc.autoTable({ startY: y, head: [[{ content: `${m.nome}${n ? ' · ' + (NAIPE_NOME[n] || n) : ''}`, colSpan: 5 }], ['Pos', 'Nome', 'Perfil', 'Bloco', TIPOS[m.tipo]?.label || 'Resultado']],
+      body: rows.map((r, i) => [`${i + 1}º`, r.atleta, r.perfil || '', r.bloco || '', fmtResult(r, d)]), theme: 'grid', headStyles: { fillColor: [0, 43, 73] }, styles: { fontSize: 9 } });
+    y = doc.lastAutoTable.finalY + 8;
+  }));
+  doc.save(`${top ? 'podio' : 'ranking'}-${d.slug}.pdf`);
+}
+
+// config
+function modRowHTML(m = {}) {
+  return `<div class="cfg-mod grid grid-cols-1 md:grid-cols-12 gap-2 items-start bg-slate-50 border border-slate-200 rounded-xl p-3">
+    <input type="hidden" class="m-id" value="${esc(m.id || '')}">
+    <input class="inp md:col-span-3 m-nome" placeholder="Nome (ex.: Remo 500m)" value="${esc(m.nome || '')}" required>
+    <select class="inp md:col-span-2 m-tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${m.tipo === k ? 'selected' : ''}>${t.label}${t.asc ? ' (menor vence)' : ' (maior vence)'}</option>`).join('')}</select>
+    <input class="inp md:col-span-4 m-desc" placeholder="Descrição" value="${esc(m.descricao || '')}">
+    <input class="inp md:col-span-2 m-img" placeholder="Imagem" value="${esc(m.imagem || '')}">
+    <button type="button" class="btn btn-red md:col-span-1 justify-center" onclick="this.closest('.cfg-mod').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
+}
+function blocoRowHTML(b = {}) {
+  return `<div class="cfg-bloco grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-xl p-3">
+    <input class="inp md:col-span-2 b-nome" placeholder="Bloco 1" value="${esc(b.nome || '')}" required>
+    <input type="datetime-local" class="inp md:col-span-3 b-ini" value="${esc(b.inicio || '')}">
+    <input type="datetime-local" class="inp md:col-span-3 b-fim" value="${esc(b.fim || '')}">
+    <select class="inp md:col-span-2 b-modo"><option value="auto" ${b.modo !== 'manual' ? 'selected' : ''}>Automático</option><option value="manual" ${b.modo === 'manual' ? 'selected' : ''}>Manual</option></select>
+    <select class="inp md:col-span-1 b-status"><option ${b.status === 'Ativo' ? 'selected' : ''}>Ativo</option><option ${b.status !== 'Ativo' ? 'selected' : ''}>Encerrado</option></select>
+    <button type="button" class="btn btn-red md:col-span-1 justify-center" onclick="this.closest('.cfg-bloco').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
+}
+function addModRow(m) { $('cfg-mods').insertAdjacentHTML('beforeend', modRowHTML(m)); }
+function addBlocoRow(b) { $('cfg-blocos').insertAdjacentHTML('beforeend', blocoRowHTML(b)); }
+function fillConfig(d) {
+  d = d || {};
+  $('cfg-title').textContent = d.id ? 'Configurar desafio' : 'Novo desafio';
+  $('cfg-id').value = d.id || ''; $('cfg-nome').value = d.nome || ''; $('cfg-sub').value = d.subtitulo || '';
+  $('cfg-slug').value = d.slug || ''; $('cfg-local').value = d.local || ''; $('cfg-desc').value = d.descricao || '';
+  $('cfg-logo').value = d.logo_url || ''; $('cfg-img').value = d.imagem_url || ''; $('cfg-cor').value = d.cor || '#004A80';
+  $('cfg-ordem').value = d.ordem ?? 0; $('cfg-naipes').value = (d.naipes || ['MAS', 'FEM']).join(', ');
+  $('cfg-perfis').value = (d.perfis || ['Atleta', 'Público Geral']).join(', ');
+  $('cfg-publicado').checked = !!d.publicado; $('cfg-cred').checked = !!d.pede_credencial;
+  $('cfg-mods').innerHTML = ''; (d.modalidades || [{}]).forEach(addModRow);
+  $('cfg-blocos').innerHTML = ''; (d.blocos || [{ nome: 'Bloco 1' }]).forEach(addBlocoRow);
+  $('cfg-del').classList.toggle('hidden', !d.id);
+}
+function newDesafio() {
+  adminDesafio = null; registros = [];
+  ['lancar', 'registros', 'painel'].forEach(t => document.querySelector(`[data-atab="${t}"]`).disabled = true);
+  fillConfig(null); switchATab('config');
+  $('cfg-nome').oninput = () => { if (!$('cfg-id').value) $('cfg-slug').value = slugify($('cfg-nome').value + ' ' + $('cfg-sub').value); };
+  $('cfg-sub').oninput = $('cfg-nome').oninput;
+}
+async function saveDesafio(e) {
+  e.preventDefault();
+  const ids = new Set();
+  const modalidades = [...document.querySelectorAll('.cfg-mod')].map(r => {
+    let id = r.querySelector('.m-id').value || slugify(r.querySelector('.m-nome').value) || 'mod';
+    while (ids.has(id)) id += '-2'; ids.add(id);
+    return { id, nome: r.querySelector('.m-nome').value.trim(), tipo: r.querySelector('.m-tipo').value, descricao: r.querySelector('.m-desc').value.trim(), imagem: r.querySelector('.m-img').value.trim() };
+  });
+  const blocos = [...document.querySelectorAll('.cfg-bloco')].map(r => ({ nome: r.querySelector('.b-nome').value.trim(), inicio: r.querySelector('.b-ini').value, fim: r.querySelector('.b-fim').value, modo: r.querySelector('.b-modo').value, status: r.querySelector('.b-status').value }));
+  if (!modalidades.length) return modal('Atenção', 'Cadastre pelo menos uma modalidade.', 'error');
+  const row = { nome: $('cfg-nome').value.trim(), subtitulo: $('cfg-sub').value.trim() || null, slug: slugify($('cfg-slug').value), local: $('cfg-local').value.trim() || null, descricao: $('cfg-desc').value.trim() || null, logo_url: $('cfg-logo').value.trim() || null, imagem_url: $('cfg-img').value.trim() || null, cor: $('cfg-cor').value, ordem: Number($('cfg-ordem').value) || 0, naipes: list($('cfg-naipes').value).map(s => s.toUpperCase()), perfis: list($('cfg-perfis').value), publicado: $('cfg-publicado').checked, pede_credencial: $('cfg-cred').checked, modalidades, blocos };
+  const id = $('cfg-id').value;
+  const q = id ? sb.from('dv_desafios').update(row).eq('id', id).select().single() : sb.from('dv_desafios').insert(row).select().single();
+  const { data, error } = await q;
+  if (error) return modal('Erro', /duplicate|unique/i.test(error.message) ? 'Já existe um desafio com esse endereço (slug).' : error.message, 'error');
+  ['lancar', 'registros', 'painel'].forEach(t => document.querySelector(`[data-atab="${t}"]`).disabled = false);
+  adminDesafio = data; aTab = 'config';
+  await renderAdmin(); $('a-desafio').value = data.id;
+  modal('Salvo', row.publicado ? `Desafio publicado em #/d/${row.slug}` : 'Desafio salvo como rascunho (não aparece no site).');
+}
+function deleteDesafio() {
+  const d = adminDesafio; if (!d) return;
+  confirmBox('Excluir desafio?', `"${d.nome}" e todos os ${registros.length} registros serão apagados. Não dá para desfazer.`, async () => {
+    const { error } = await sb.from('dv_desafios').delete().eq('id', d.id);
+    if (error) return modal('Erro', error.message, 'error');
+    adminDesafio = null; aTab = 'lancar'; renderAdmin();
+  });
+}
+
+// scanner
+function openScanner() {
+  $('scanner-modal').classList.remove('hidden'); $('scanner-modal').classList.add('flex');
+  scanner = new Html5Qrcode('reader');
+  scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 160 } }, txt => {
+    $('rec-cred').value = txt.trim(); closeScanner();
+    const r = registros.find(x => x.credencial === txt.trim());
+    if (r) { $('rec-atleta').value = r.atleta; $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil; }
+  }).catch(() => { closeScanner(); modal('Câmera', 'Não foi possível abrir a câmera.', 'error'); });
+}
+function closeScanner() {
+  $('scanner-modal').classList.add('hidden'); $('scanner-modal').classList.remove('flex');
+  if (scanner) { scanner.stop().catch(() => {}).finally(() => { scanner.clear?.(); scanner = null; }); }
+}
+
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('tv')) stopTV(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('tv')) stopTV(); });
+route();
+</script>
 </body>
 </html>
