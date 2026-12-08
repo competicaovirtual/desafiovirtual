@@ -617,7 +617,7 @@ function renderRanking() {
   const medal = ['bg-amber-100 text-amber-700 border-amber-300', 'bg-slate-200 text-slate-700 border-slate-300', 'bg-orange-100 text-orange-800 border-orange-200'];
   const showBloco = (cur.blocos || []).length > 1, showPerfil = (cur.perfis || []).length > 1;
   $('ranking-body').innerHTML = rows.map((r, i) => `<tr class="hover:bg-slate-50">
-    <td class="py-4 px-4 text-center"><span class="${i < 3 ? 'inline-block min-w-[2.5rem] px-3 py-1 rounded-full border font-black ' + medal[i] : 'font-bold text-slate-500'}">${i + 1}º</span></td>
+    <td class="py-4 px-4 text-center"><span class="${i < 3 ? 'inline-block min-w-[2.5rem] px-3 py-1 rounded-full border font-black ' + medal[i] : 'font-bold text-slate-500'}">${i + 1}${LANG === 'en' ? '' : 'º'}</span></td>
     <td class="py-4 px-4 font-bold text-slate-900 whitespace-nowrap">${flag(r.pais)}${esc(fullName(r))}</td>
     <td class="py-4 px-4 text-slate-500 font-semibold">${esc(naipeNome(r.naipe) || '-')}</td>
     <td class="py-4 px-4 text-slate-600 ${showPerfil ? '' : 'hidden'}">${esc(r.perfil || '-')}</td>
