@@ -54,8 +54,9 @@ tailwind.config = { theme: { extend: {
       </div>
     </a>
     <nav class="flex items-center gap-1 sm:gap-2">
-      <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Desafios</span></a>
-      <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline">Admin</span></a>
+      <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Início</span></a>
+      <a href="#/ranking" id="nav-rank" class="btn tab-off"><i class="fa-solid fa-trophy"></i><span class="hidden sm:inline">Ranking</span></a>
+      <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline">Painel Técnico</span></a>
     </nav>
   </div>
 </header>
@@ -72,7 +73,7 @@ tailwind.config = { theme: { extend: {
         <p class="text-slate-200 text-lg">Remo, ciclismo, corrida e e-sports em simuladores. Escolha um desafio para ver o ranking oficial atualizado ao vivo.</p>
       </div>
     </div>
-    <div id="desafios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div id="desafios-grid" class="grid grid-cols-1 gap-6"></div>
   </section>
 
   <!-- PÁGINA DO DESAFIO -->
@@ -159,7 +160,7 @@ tailwind.config = { theme: { extend: {
         <div class="flex items-center gap-3 flex-wrap">
           <label class="lbl !mb-0">Desafio</label>
           <select id="a-desafio" class="inp !w-auto !py-2 font-bold" onchange="selectAdminDesafio(this.value)"></select>
-          <button class="btn btn-sec" onclick="newDesafio()"><i class="fa-solid fa-plus"></i>Novo desafio</button>
+          <button class="btn btn-sec" onclick="newDesafio()"><i class="fa-solid fa-plus"></i>Novo desafio (novo cliente)</button>
         </div>
         <div class="flex items-center gap-3 text-sm">
           <span class="text-slate-500" id="a-user"></span>
@@ -253,7 +254,7 @@ tailwind.config = { theme: { extend: {
       <form id="atab-config" class="atab hidden card p-6 space-y-6" onsubmit="saveDesafio(event)">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-black text-cob-dark" id="cfg-title">Configurar desafio</h3>
-          <label class="flex items-center gap-2 font-bold text-sm"><input type="checkbox" id="cfg-publicado"> Publicado no site</label>
+          <label class="flex items-center gap-2 font-bold text-sm" title="Só um desafio fica no ar por vez"><input type="checkbox" id="cfg-publicado"> No ar (é o desafio que o site mostra)</label>
         </div>
         <input type="hidden" id="cfg-id">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -293,8 +294,8 @@ tailwind.config = { theme: { extend: {
 
 <footer id="main-footer" class="bg-white border-t border-slate-200 py-8 mt-16 text-slate-600">
   <div class="max-w-7xl mx-auto px-4 text-center text-sm space-y-1">
-    <p class="font-semibold">Desafios Virtuais · CVB Competições Virtuais Brasileiras</p>
-    <p class="text-xs text-slate-400">Sistema oficial de cronometragem e apuração técnica.</p>
+    <p class="font-semibold" id="footer-title">Desafios Virtuais</p>
+    <p class="text-xs text-slate-400">Cronometragem e apuração técnica: CVB · Competições Virtuais Brasileiras</p>
   </div>
 </footer>
 
@@ -404,15 +405,17 @@ function route() {
   const [p1, p2] = h.split('/');
   stopTV(true);
   ['view-home', 'view-desafio', 'view-admin'].forEach(v => $(v).classList.add('hidden'));
-  $('nav-home').className = 'btn ' + (p1 === 'admin' ? 'tab-off' : 'tab-on');
+  $('nav-home').className = 'btn ' + (!p1 || p1 === 'd' ? 'tab-on' : 'tab-off');
+  $('nav-rank').className = 'btn ' + (p1 === 'ranking' ? 'tab-on' : 'tab-off');
   $('nav-admin').className = 'btn ' + (p1 === 'admin' ? 'tab-on' : 'tab-off');
-  if (p1 === 'admin') { setBrand(null); $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
+  if (p1 === 'admin') { $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
   if (p1 === 'd' && p2) { openDesafio(p2); return; }
-  setBrand(null); $('view-home').classList.remove('hidden'); renderHome();
+  openDesafio(null, p1 === 'ranking');
 }
 window.addEventListener('hashchange', route);
 
 function setBrand(d) {
+  $('footer-title').textContent = d ? `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}` : 'Desafios Virtuais';
   document.documentElement.style.setProperty('--acc', d?.cor || '#004A80');
   const logo = $('brand-logo');
   if (d?.logo_url) { logo.src = assetUrl(d.logo_url); logo.classList.remove('hidden'); $('brand-mark').classList.add('hidden'); logo.onerror = () => { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }; }
@@ -450,7 +453,7 @@ async function renderHome() {
   grid.innerHTML = '<p class="text-slate-400">Carregando desafios…</p>';
   await loadDesafios();
   const pub = desafios.filter(d => d.publicado);
-  if (!pub.length) { grid.innerHTML = '<div class="card p-8 text-center text-slate-500 md:col-span-3">Nenhum desafio publicado ainda.</div>'; return; }
+  if (!pub.length) { grid.innerHTML = '<div class="card p-8 text-center text-slate-500">Nenhum desafio no ar no momento.</div>'; return; }
   grid.innerHTML = pub.map(d => {
     const ab = activeBloco(d);
     const st = ab ? `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Ativo}">EM ANDAMENTO · ${esc(ab.nome)}</span>` : `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Encerrado}">${(d.blocos || []).some(b => blocoStatus(b) === 'Aguardando') ? 'EM BREVE' : 'ENCERRADO'}</span>`;
@@ -469,11 +472,16 @@ async function renderHome() {
 }
 
 // ---------- página do desafio ----------
-async function openDesafio(slug) {
+function publishedDesafio() { return desafios.find(d => d.publicado) || null; }
+async function openDesafio(slug, toRanking) {
   if (!desafios.length) await loadDesafios();
-  cur = desafios.find(d => d.slug === slug);
-  if (!cur) { await loadDesafios(); cur = desafios.find(d => d.slug === slug); }
-  if (!cur) { location.hash = '#/'; return; }
+  const pick = () => slug ? desafios.find(d => d.slug === slug) : publishedDesafio();
+  cur = pick();
+  if (!cur) { await loadDesafios(); cur = pick(); }
+  if (!cur) {
+    if (slug) { location.hash = '#/'; return; }
+    setBrand(null); $('view-home').classList.remove('hidden'); renderHome(); return;
+  }
   setBrand(cur);
   $('view-desafio').classList.remove('hidden');
   const ab = activeBloco(cur);
@@ -505,6 +513,7 @@ async function openDesafio(slug) {
   registros = await loadRegistros(id);
   if (cur?.id !== id) return;
   renderRanking();
+  if (toRanking) $('ranking-block').scrollIntoView({ behavior: 'smooth' });
   subscribe(id, async () => { if (cur?.id === id) { registros = await loadRegistros(id); renderRanking(); } });
 }
 function fillSelect(sel, opts, keep = true) {
@@ -625,7 +634,7 @@ async function renderAdmin() {
   $('a-user').textContent = session.user.email;
   await loadDesafios();
   const keep = adminDesafio?.id;
-  fillSelect($('a-desafio'), desafios.map(d => [d.id, `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}${d.publicado ? '' : ' (rascunho)'}`]), false);
+  fillSelect($('a-desafio'), desafios.map(d => [d.id, `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}${d.publicado ? ' (NO AR)' : ' (fora do ar)'}`]), false);
   if (!desafios.length) { newDesafio(); return; }
   await selectAdminDesafio(keep && desafios.some(d => d.id === keep) ? keep : desafios[0].id);
 }
@@ -862,13 +871,17 @@ async function saveDesafio(e) {
   if (!modalidades.length) return modal('Atenção', 'Cadastre pelo menos uma modalidade.', 'error');
   const row = { nome: $('cfg-nome').value.trim(), subtitulo: $('cfg-sub').value.trim() || null, slug: slugify($('cfg-slug').value), local: $('cfg-local').value.trim() || null, descricao: $('cfg-desc').value.trim() || null, logo_url: $('cfg-logo').value.trim() || null, imagem_url: $('cfg-img').value.trim() || null, cor: $('cfg-cor').value, ordem: Number($('cfg-ordem').value) || 0, naipes: list($('cfg-naipes').value).map(s => s.toUpperCase()), perfis: list($('cfg-perfis').value), publicado: $('cfg-publicado').checked, pede_credencial: $('cfg-cred').checked, modalidades, blocos };
   const id = $('cfg-id').value;
+  if (row.publicado) {
+    const others = desafios.filter(d => d.publicado && d.id !== id);
+    for (const o of others) { const r = await sb.from('dv_desafios').update({ publicado: false }).eq('id', o.id); if (r.error) return modal('Erro', r.error.message, 'error'); }
+  }
   const q = id ? sb.from('dv_desafios').update(row).eq('id', id).select().single() : sb.from('dv_desafios').insert(row).select().single();
   const { data, error } = await q;
   if (error) return modal('Erro', /duplicate|unique/i.test(error.message) ? 'Já existe um desafio com esse endereço (slug).' : error.message, 'error');
   ['lancar', 'registros', 'painel'].forEach(t => document.querySelector(`[data-atab="${t}"]`).disabled = false);
   adminDesafio = data; aTab = 'config';
   await renderAdmin(); $('a-desafio').value = data.id;
-  modal('Salvo', row.publicado ? `Desafio publicado em #/d/${row.slug}` : 'Desafio salvo como rascunho (não aparece no site).');
+  modal('Salvo', row.publicado ? 'Este é agora o desafio que o site mostra. Qualquer outro saiu do ar.' : 'Desafio salvo fora do ar (o site não mostra).');
 }
 function deleteDesafio() {
   const d = adminDesafio; if (!d) return;
