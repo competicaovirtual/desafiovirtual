@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" id="html-root">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +12,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="font-link" rel="stylesheet" href="">
 <script>
 tailwind.config = { theme: { extend: {
   colors: { cob: { dark:'#002B49', DEFAULT:'#004A80', blue:'#0066CC', cyan:'#0099FF', green:'#00A859', gold:'#FFB81C', light:'#F4F7FB' } },
@@ -39,6 +41,30 @@ tailwind.config = { theme: { extend: {
   body.tv #tv-head { display:flex !important; }
   body.tv #ranking-table td { padding-top:1.1rem; padding-bottom:1.1rem; font-size:1.35rem; }
   body.tv #ranking-table th { font-size:1rem; }
+  .flag { display:inline-block; width:24px; height:18px; object-fit:cover; border-radius:3px; vertical-align:-3px; box-shadow:0 0 0 1px rgba(0,0,0,.12); margin-right:.6rem; }
+  body.tv .flag { width:40px; height:30px; vertical-align:-7px; margin-right:.9rem; }
+  .head-font { font-family: var(--font-head, inherit); }
+  /* tema escuro (ex.: Rouvy) só nas páginas públicas */
+  body.dark { --bg:#110728; --surface:#1d1040; --text:#fff; --muted:#b9b0d4; --line:rgba(255,255,255,.1); background:var(--bg) !important; color:var(--text); }
+  body.dark #main-header { background:rgba(17,7,40,.92) !important; border-color:var(--line) !important; }
+  body.dark #main-footer { background:var(--bg) !important; border-color:var(--line) !important; color:var(--muted); }
+  body.dark .card { background:var(--surface); border-color:var(--line); }
+  body.dark .text-cob-dark, body.dark .text-slate-900, body.dark .text-slate-800 { color:var(--text) !important; }
+  body.dark .text-slate-500, body.dark .text-slate-600, body.dark .text-slate-400 { color:var(--muted) !important; }
+  body.dark .bg-slate-50 { background:rgba(255,255,255,.04) !important; }
+  body.dark .border-slate-200 { border-color:var(--line) !important; }
+  body.dark .divide-slate-100 > * + * { border-color:var(--line) !important; }
+  body.dark tr.hover\:bg-slate-50:hover { background:rgba(255,255,255,.05) !important; }
+  body.dark .inp { background:rgba(255,255,255,.06); border-color:var(--line); color:var(--text); }
+  body.dark .inp option { background:var(--surface); }
+  body.dark .btn-pri { background:var(--acc2,#FCCD00); color:var(--bg); border-radius:9999px; text-transform:uppercase; }
+  body.dark .btn-pri:hover { filter:brightness(1.08); }
+  body.dark .tab-on { background:var(--acc,#6F10E7); color:#fff; border-radius:9999px; box-shadow:none; }
+  body.dark .tab-off { color:var(--muted); } body.dark .tab-off:hover { background:rgba(255,255,255,.06); color:#fff; }
+  body.dark .head-font { font-style:italic; text-transform:uppercase; }
+  body.dark #ranking-table thead { background:rgba(255,255,255,.04); }
+  body.dark .res-time { color:var(--acc2,#FCCD00) !important; }
+  body.dark #brand-mark { background:var(--acc,#6F10E7); }
 </style>
 </head>
 <body class="bg-cob-light text-slate-800 min-h-screen flex flex-col font-sans">
@@ -49,14 +75,14 @@ tailwind.config = { theme: { extend: {
       <img id="brand-logo" src="" alt="" class="h-14 w-auto object-contain hidden">
       <div id="brand-mark" class="h-12 w-12 rounded-xl bg-gradient-to-tr from-cob-blue to-cob-cyan flex items-center justify-center text-white font-black text-lg shadow-sm">DV</div>
       <div class="leading-tight min-w-0">
-        <div id="brand-title" class="font-black text-cob-dark tracking-tight truncate">DESAFIOS VIRTUAIS</div>
+        <div id="brand-title" class="font-black text-cob-dark tracking-tight truncate head-font">DESAFIOS VIRTUAIS</div>
         <div id="brand-sub" class="text-xs text-slate-500 font-semibold truncate">Competições Virtuais Brasileiras</div>
       </div>
     </a>
     <nav class="flex items-center gap-1 sm:gap-2">
-      <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Início</span></a>
-      <a href="#/ranking" id="nav-rank" class="btn tab-off"><i class="fa-solid fa-trophy"></i><span class="hidden sm:inline">Ranking</span></a>
-      <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline">Painel Técnico</span></a>
+      <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden sm:inline" data-t="home">Início</span></a>
+      <a href="#/ranking" id="nav-rank" class="btn tab-off"><i class="fa-solid fa-trophy"></i><span class="hidden sm:inline" data-t="ranking">Ranking</span></a>
+      <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden sm:inline" data-t="admin">Painel Técnico</span></a>
     </nav>
   </div>
 </header>
@@ -81,12 +107,12 @@ tailwind.config = { theme: { extend: {
     <div id="d-hero" class="no-tv relative rounded-3xl p-8 md:p-10 overflow-hidden shadow-xl text-white"></div>
     <div id="d-mods" class="no-tv grid grid-cols-1 md:grid-cols-3 gap-6"></div>
 
-    <div id="tv-head" class="hidden items-center justify-between gap-6 rounded-3xl p-6 text-white acc-bg">
+    <div id="tv-head" class="hidden items-center justify-between gap-6 rounded-3xl p-6 text-white" style="background:var(--acc)">
       <img id="tv-logo" src="" alt="" class="h-20 w-auto object-contain">
       <div class="text-center flex-1">
         <div id="tv-sub" class="text-sm font-black tracking-[.25em] opacity-80">DESAFIO VIRTUAL</div>
-        <div id="tv-mod" class="text-5xl font-black tracking-tight">MODALIDADE</div>
-        <div id="tv-naipe" class="text-2xl font-bold text-cob-gold">NAIPE</div>
+        <div id="tv-mod" class="text-5xl font-black tracking-tight head-font">MODALIDADE</div>
+        <div id="tv-naipe" class="text-2xl font-bold" style="color:var(--acc2,#FFB81C)">NAIPE</div>
       </div>
       <img id="tv-img" src="" alt="" class="h-24 w-auto object-contain">
     </div>
@@ -94,22 +120,22 @@ tailwind.config = { theme: { extend: {
     <div id="ranking-block" class="space-y-4">
       <div class="no-tv flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-black text-cob-dark">Ranking Oficial</h2>
-          <p class="text-sm text-slate-500">Melhor resultado de cada participante, atualizado em tempo real.</p>
+          <h2 class="text-2xl font-black text-cob-dark head-font" data-t="rankTitle">Ranking Oficial</h2>
+          <p class="text-sm text-slate-500" data-t="rankSub">Melhor resultado de cada participante, atualizado em tempo real.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="f-mod" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
           <select id="f-naipe" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
           <select id="f-bloco" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
           <select id="f-perfil" class="inp !w-auto !py-2" onchange="renderRanking()"></select>
-          <button class="btn btn-pri" onclick="startTV()"><i class="fa-solid fa-tv"></i>Modo TV</button>
+          <button class="btn btn-pri" onclick="startTV()"><i class="fa-solid fa-tv"></i><span data-t="tv">Modo TV</span></button>
         </div>
       </div>
       <div class="card overflow-hidden">
         <div class="overflow-x-auto">
           <table id="ranking-table" class="w-full text-left">
             <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-200">
-              <tr><th class="py-3 px-4 text-center w-20">Pos</th><th class="py-3 px-4">Nome</th><th class="py-3 px-4">Naipe</th><th class="py-3 px-4">Perfil</th><th class="py-3 px-4">Bloco</th><th id="th-res" class="py-3 px-4 text-right">Resultado</th></tr>
+              <tr><th class="py-3 px-4 text-center w-20">Pos</th><th class="py-3 px-4" data-t="name">Nome</th><th class="py-3 px-4" data-t="naipe">Naipe</th><th class="py-3 px-4 col-perfil" data-t="perfil">Perfil</th><th class="py-3 px-4 col-bloco" data-t="bloco">Bloco</th><th id="th-res" class="py-3 px-4 text-right">Resultado</th></tr>
             </thead>
             <tbody id="ranking-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -191,7 +217,10 @@ tailwind.config = { theme: { extend: {
                 <button type="button" class="btn btn-sec" onclick="openScanner()" title="Ler código"><i class="fa-solid fa-qrcode"></i></button>
               </div>
             </div>
-            <div><label class="lbl">Nome completo</label><input id="rec-atleta" class="inp uppercase" required list="dl-atletas" onchange="autofillAthlete()"></div>
+            <div><label class="lbl" id="rec-atleta-lbl">Nome completo</label><input id="rec-atleta" class="inp uppercase" required list="dl-atletas" onchange="autofillAthlete()"></div>
+            <div class="campo-sobrenome"><label class="lbl">Sobrenome</label><input id="rec-sobrenome" class="inp uppercase"></div>
+            <div class="campo-pais"><label class="lbl">País</label><select id="rec-pais" class="inp"></select></div>
+            <div class="campo-email"><label class="lbl">E-mail</label><input id="rec-email" type="email" class="inp" autocomplete="off"></div>
             <div><label class="lbl">Naipe</label><select id="rec-naipe" class="inp"></select></div>
             <div><label class="lbl">Perfil</label><select id="rec-perfil" class="inp"></select></div>
             <div><label class="lbl">Modalidade</label><select id="rec-mod" class="inp" onchange="updateRecResultField()"></select></div>
@@ -227,7 +256,7 @@ tailwind.config = { theme: { extend: {
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-500 border-b"><tr><th class="py-2 px-2">Data</th><th class="px-2">Nome</th><th class="px-2">Cred.</th><th class="px-2">Naipe</th><th class="px-2">Perfil</th><th class="px-2">Modalidade</th><th class="px-2">Bloco</th><th class="px-2 text-right">Resultado</th><th class="px-2 text-right">Ações</th></tr></thead>
+            <thead class="text-xs uppercase text-slate-500 border-b"><tr><th class="py-2 px-2">Data</th><th class="px-2">Nome</th><th class="px-2">Cred. / País / E-mail</th><th class="px-2">Naipe</th><th class="px-2">Perfil</th><th class="px-2">Modalidade</th><th class="px-2">Bloco</th><th class="px-2 text-right">Resultado</th><th class="px-2 text-right">Ações</th></tr></thead>
             <tbody id="r-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
@@ -269,7 +298,20 @@ tailwind.config = { theme: { extend: {
           <div><label class="lbl">Ordem na lista</label><input id="cfg-ordem" type="number" class="inp" value="0"></div>
           <div><label class="lbl">Naipes (separados por vírgula)</label><input id="cfg-naipes" class="inp" placeholder="MAS, FEM"></div>
           <div><label class="lbl">Perfis (separados por vírgula)</label><input id="cfg-perfis" class="inp" placeholder="Atleta, Público Geral"></div>
-          <label class="flex items-center gap-2 font-semibold text-sm"><input type="checkbox" id="cfg-cred"> Usar credencial (com leitor de QR/código de barras)</label>
+          <div><label class="lbl">Idioma do site</label><select id="cfg-idioma" class="inp"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>
+          <div class="md:col-span-2"><label class="lbl">Dados coletados do atleta (além do nome)</label>
+            <div class="flex flex-wrap gap-4 text-sm font-semibold">
+              <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="sobrenome"> Sobrenome</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="pais"> País (com bandeira no ranking)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="email"> E-mail (privado, só no painel)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="credencial"> Credencial (leitor de QR/código de barras)</label>
+            </div></div>
+          <div class="md:col-span-2 grid grid-cols-2 md:grid-cols-5 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div><label class="lbl">Visual</label><select id="cfg-modo" class="inp"><option value="claro">Claro</option><option value="escuro">Escuro</option></select></div>
+            <div><label class="lbl">Fundo (escuro)</label><input id="cfg-fundo" type="color" class="inp !p-1 h-11" value="#110728"></div>
+            <div><label class="lbl">Destaque botões</label><input id="cfg-cor2" type="color" class="inp !p-1 h-11" value="#FCCD00"></div>
+            <div class="col-span-2"><label class="lbl">Fonte dos títulos (Google Fonts)</label><input id="cfg-fonte" class="inp" placeholder="Barlow Condensed"></div>
+          </div>
         </div>
 
         <div class="space-y-3">
@@ -295,11 +337,11 @@ tailwind.config = { theme: { extend: {
 <footer id="main-footer" class="bg-white border-t border-slate-200 py-8 mt-16 text-slate-600">
   <div class="max-w-7xl mx-auto px-4 text-center text-sm space-y-1">
     <p class="font-semibold" id="footer-title">Desafios Virtuais</p>
-    <p class="text-xs text-slate-400">Cronometragem e apuração técnica: CVB · Competições Virtuais Brasileiras</p>
+    <p class="text-xs text-slate-400" data-t="credit">Cronometragem e apuração técnica: CVB · Competições Virtuais Brasileiras</p>
   </div>
 </footer>
 
-<button id="btn-exit-tv" onclick="stopTV()" class="hidden fixed bottom-4 right-4 z-[9999] bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-2xl text-sm font-bold"><i class="fa-solid fa-xmark mr-2"></i>Sair do Modo TV</button>
+<button id="btn-exit-tv" onclick="stopTV()" class="hidden fixed bottom-4 right-4 z-[9999] bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-2xl text-sm font-bold"><i class="fa-solid fa-xmark mr-2"></i><span data-t="exitTv">Sair do Modo TV</span></button>
 
 <div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4">
   <div class="bg-white max-w-sm w-full p-6 rounded-3xl shadow-2xl text-center space-y-4">
@@ -335,7 +377,36 @@ let rtChannel = null, tvTimer = null, tvIdx = 0, charts = {}, scanner = null, lo
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
-const NAIPE_NOME = { MAS: 'MASCULINO', FEM: 'FEMININO', MISTO: 'MISTO' };
+const I18N = {
+  pt: { home:'Início', ranking:'Ranking', admin:'Painel Técnico', rankTitle:'Ranking Oficial', rankSub:'Melhor resultado de cada participante, atualizado em tempo real.', tv:'Modo TV', exitTv:'Sair do Modo TV', name:'Nome', naipe:'Naipe', perfil:'Perfil', bloco:'Bloco', allNaipes:'Todos os naipes', allPerfis:'Todos os perfis', geral:'Ranking geral (todos os blocos)', none:'Nenhum resultado registrado para este filtro.', live:'em andamento', overall:'RANKING GERAL', noChallenge:'Nenhum desafio no ar no momento.', credit:'Cronometragem e apuração técnica: CVB · Competições Virtuais Brasileiras', tempo:'Tempo', pontos:'Pontos', distancia:'Distância (km)', loading:'Carregando…', MAS:'Masculino', FEM:'Feminino', MISTO:'Misto', locale:'pt-BR' },
+  en: { home:'Home', ranking:'Leaderboard', admin:'Admin', rankTitle:'Official Leaderboard', rankSub:'Best result of each rider, updated live.', tv:'TV Mode', exitTv:'Exit TV Mode', name:'Name', naipe:'Category', perfil:'Profile', bloco:'Stage', allNaipes:'All categories', allPerfis:'All profiles', geral:'Overall (all stages)', none:'No results yet for this filter.', live:'live now', overall:'OVERALL', noChallenge:'No challenge running right now.', credit:'Timing & results: CVB · Competições Virtuais Brasileiras', tempo:'Time', pontos:'Points', distancia:'Distance (km)', loading:'Loading…', MAS:'Men', FEM:'Women', MISTO:'Mixed', locale:'en' },
+  es: { home:'Inicio', ranking:'Clasificación', admin:'Panel Técnico', rankTitle:'Clasificación Oficial', rankSub:'Mejor resultado de cada participante, actualizado en vivo.', tv:'Modo TV', exitTv:'Salir del Modo TV', name:'Nombre', naipe:'Categoría', perfil:'Perfil', bloco:'Etapa', allNaipes:'Todas las categorías', allPerfis:'Todos los perfiles', geral:'General (todas las etapas)', none:'Aún no hay resultados para este filtro.', live:'en curso', overall:'GENERAL', noChallenge:'No hay ningún desafío activo.', credit:'Cronometraje y resultados: CVB · Competições Virtuais Brasileiras', tempo:'Tiempo', pontos:'Puntos', distancia:'Distancia (km)', loading:'Cargando…', MAS:'Masculino', FEM:'Femenino', MISTO:'Mixto', locale:'es' }
+};
+let LANG = 'pt';
+const t = k => (I18N[LANG] || I18N.pt)[k] ?? I18N.pt[k] ?? k;
+function naipeNome(n) { return I18N[LANG][n] || n; }
+function applyLang(lang) {
+  LANG = I18N[lang] ? lang : 'pt';
+  $('html-root').lang = t('locale');
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+}
+const COUNTRIES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+function countryName(cc, lang) { try { return new Intl.DisplayNames([lang || t('locale')], { type: 'region' }).of(cc) || cc; } catch { return cc; } }
+function flag(cc) { return cc ? `<img class="flag" src="https://flagcdn.com/w80/${esc(cc.toLowerCase())}.png" alt="${esc(cc)}" title="${esc(countryName(cc))}" loading="lazy">` : ''; }
+function fullName(r) { return [r.atleta, r.sobrenome].filter(Boolean).join(' '); }
+function camposOf(d) { const c = Array.isArray(d?.campos) ? d.campos : []; return d?.pede_credencial && !c.includes('credencial') ? [...c, 'credencial'] : c; }
+const PUB_COLS = 'id,desafio_id,credencial,atleta,sobrenome,pais,naipe,perfil,modalidade,bloco,resultado,valor,print_path,observacao,created_at';
+function applyTheme(d) {
+  const tema = d?.tema || {};
+  const dark = tema.modo === 'escuro';
+  document.body.classList.toggle('dark', dark);
+  const root = document.documentElement.style;
+  root.setProperty('--acc', d?.cor || '#004A80');
+  root.setProperty('--acc2', tema.destaque || '#FCCD00');
+  if (dark) root.setProperty('--bg', tema.fundo || '#110728'); else root.removeProperty('--bg');
+  if (tema.fonte) { $('font-link').href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(tema.fonte)}:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&display=swap`; root.setProperty('--font-head', `'${tema.fonte}', sans-serif`); }
+  else { $('font-link').removeAttribute('href'); root.removeProperty('--font-head'); }
+}
 function modsOf(d) { return Array.isArray(d?.modalidades) ? d.modalidades : []; }
 function modById(d, id) { return modsOf(d).find(m => m.id === id) || { id, nome: id, tipo: 'tempo' }; }
 function slugify(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -377,7 +448,7 @@ function bestPerAthlete(recs, d, modId) {
   const asc = TIPOS[modById(d, modId).tipo]?.asc ?? true;
   const best = new Map();
   recs.filter(r => r.modalidade === modId && r.resultado !== PRESENCA && r.valor != null).forEach(r => {
-    const key = (r.credencial || '').trim() || ((r.atleta || '').trim().toUpperCase() + '|' + (r.naipe || ''));
+    const key = (r.credencial || '').trim() || [fullName(r).trim().toUpperCase(), r.naipe || '', r.pais || ''].join('|');
     const b = best.get(key);
     if (!b || (asc ? r.valor < b.valor : r.valor > b.valor)) best.set(key, r);
   });
@@ -408,19 +479,22 @@ function route() {
   $('nav-home').className = 'btn ' + (!p1 || p1 === 'd' ? 'tab-on' : 'tab-off');
   $('nav-rank').className = 'btn ' + (p1 === 'ranking' ? 'tab-on' : 'tab-off');
   $('nav-admin').className = 'btn ' + (p1 === 'admin' ? 'tab-on' : 'tab-off');
-  if (p1 === 'admin') { $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
+  if (p1 === 'admin') { applyLang('pt'); applyTheme(null); $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
   if (p1 === 'd' && p2) { openDesafio(p2); return; }
   openDesafio(null, p1 === 'ranking');
 }
 window.addEventListener('hashchange', route);
 
-function setBrand(d) {
+function setBrand(d, publicView = true) {
+  applyLang(publicView && d ? (d.idioma || 'pt') : 'pt');
+  applyTheme(publicView ? d : null);
   $('footer-title').textContent = d ? `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}` : 'Desafios Virtuais';
   document.documentElement.style.setProperty('--acc', d?.cor || '#004A80');
   const logo = $('brand-logo');
   if (d?.logo_url) { logo.src = assetUrl(d.logo_url); logo.classList.remove('hidden'); $('brand-mark').classList.add('hidden'); logo.onerror = () => { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }; }
   else { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }
   $('brand-title').textContent = d ? d.nome.toUpperCase() : 'DESAFIOS VIRTUAIS';
+  $('brand-mark').textContent = d ? d.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() : 'DV';
   $('brand-sub').textContent = d ? (d.subtitulo || 'Desafios Virtuais') : 'Competições Virtuais Brasileiras';
   document.title = d ? `${d.nome}${d.subtitulo ? ' | ' + d.subtitulo : ''}` : 'Desafios Virtuais | CVB';
 }
@@ -431,10 +505,11 @@ async function loadDesafios() {
   if (!error) desafios = data || [];
   return desafios;
 }
-async function loadRegistros(desafioId) {
+async function loadRegistros(desafioId, asAdmin) {
   let all = [], from = 0;
   for (;;) {
-    const { data, error } = await sb.from('dv_registros').select('*').eq('desafio_id', desafioId).order('created_at', { ascending: false }).range(from, from + 999);
+    const q = asAdmin ? sb.rpc('dv_registros_admin', { p_desafio: desafioId }) : sb.from('dv_registros').select(PUB_COLS).eq('desafio_id', desafioId).order('created_at', { ascending: false });
+    const { data, error } = await q.range(from, from + 999);
     if (error || !data) break;
     all = all.concat(data); if (data.length < 1000) break; from += 1000;
   }
@@ -453,7 +528,7 @@ async function renderHome() {
   grid.innerHTML = '<p class="text-slate-400">Carregando desafios…</p>';
   await loadDesafios();
   const pub = desafios.filter(d => d.publicado);
-  if (!pub.length) { grid.innerHTML = '<div class="card p-8 text-center text-slate-500">Nenhum desafio no ar no momento.</div>'; return; }
+  if (!pub.length) { grid.innerHTML = `<div class="card p-8 text-center text-slate-500">${t('noChallenge')}</div>`; return; }
   grid.innerHTML = pub.map(d => {
     const ab = activeBloco(d);
     const st = ab ? `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Ativo}">EM ANDAMENTO · ${esc(ab.nome)}</span>` : `<span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS.Encerrado}">${(d.blocos || []).some(b => blocoStatus(b) === 'Aguardando') ? 'EM BREVE' : 'ENCERRADO'}</span>`;
@@ -485,14 +560,14 @@ async function openDesafio(slug, toRanking) {
   setBrand(cur);
   $('view-desafio').classList.remove('hidden');
   const ab = activeBloco(cur);
-  $('d-hero').style.background = `linear-gradient(135deg, #002B49, ${cur.cor})`;
+  $('d-hero').style.background = cur.tema?.modo === 'escuro' ? `radial-gradient(120% 120% at 10% 0%, ${cur.cor}99 0%, transparent 60%), radial-gradient(90% 120% at 100% 100%, #c82cf566 0%, transparent 60%), ${cur.tema.fundo || '#110728'}` : `linear-gradient(135deg, #002B49, ${cur.cor})`;
   $('d-hero').innerHTML = `<div class="absolute -right-10 -bottom-10 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
     <div class="relative z-10 grid md:grid-cols-12 gap-6 items-center">
       <div class="md:col-span-8 space-y-4">
-        <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-tight">${esc(cur.nome.toUpperCase())}<br><span class="text-cob-gold">${esc((cur.subtitulo || '').toUpperCase())}</span></h1>
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight head-font">${esc(cur.nome.toUpperCase())}<br><span class="text-cob-gold" style="color:var(--acc2,#FFB81C)">${esc((cur.subtitulo || '').toUpperCase())}</span></h1>
         ${cur.descricao ? `<p class="text-slate-200 max-w-2xl">${esc(cur.descricao)}</p>` : ''}
         <div class="flex flex-wrap gap-2 text-xs font-bold">
-          ${ab ? `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(ab.nome)} em andamento</span>` : ''}
+          ${ab ? `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(ab.nome)} ${t('live')}</span>` : ''}
           ${cur.local ? `<span class="bg-white/10 px-3 py-1 rounded-full"><i class="fa-solid fa-location-dot mr-1"></i>${esc(cur.local)}</span>` : ''}
         </div>
       </div>
@@ -502,13 +577,18 @@ async function openDesafio(slug, toRanking) {
   $('d-mods').className = `no-tv grid grid-cols-1 md:grid-cols-${Math.min(Math.max(mods.length, 1), 4)} gap-6`;
   $('d-mods').innerHTML = mods.map(m => `<button onclick="pickMod('${esc(m.id)}')" class="card p-5 text-left hover:shadow-lg hover:-translate-y-1 transition-all">
       ${m.imagem ? `<img src="${esc(assetUrl(m.imagem))}" class="w-full h-40 object-cover rounded-xl mb-4" onerror="this.remove()">` : ''}
-      <h4 class="font-black text-lg text-cob-dark flex justify-between items-center"><span>${esc(m.nome)}</span><i class="fa-solid fa-arrow-right acc-text"></i></h4>
+      <h4 class="font-black text-lg text-cob-dark head-font flex justify-between items-center"><span>${esc(m.nome)}</span><i class="fa-solid fa-arrow-right acc-text"></i></h4>
       <p class="text-sm text-slate-600 mt-1">${esc(m.descricao || '')}</p></button>`).join('');
   fillSelect($('f-mod'), mods.map(m => [m.id, m.nome]));
-  fillSelect($('f-naipe'), [['Todos', 'Todos os naipes'], ...(cur.naipes || []).map(n => [n, NAIPE_NOME[n] ? `${NAIPE_NOME[n][0]}${NAIPE_NOME[n].slice(1).toLowerCase()} (${n})` : n])]);
-  fillSelect($('f-bloco'), [['Geral', 'Ranking geral (todos os blocos)'], ...(cur.blocos || []).map(b => [b.nome, b.nome])]);
-  fillSelect($('f-perfil'), [['Todos', 'Todos os perfis'], ...(cur.perfis || []).map(p => [p, p])]);
-  $('ranking-body').innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Carregando…</td></tr>';
+  fillSelect($('f-naipe'), [['Todos', t('allNaipes')], ...(cur.naipes || []).map(n => [n, naipeNome(n)])]);
+  fillSelect($('f-bloco'), [['Geral', t('geral')], ...(cur.blocos || []).map(b => [b.nome, b.nome])]);
+  fillSelect($('f-perfil'), [['Todos', t('allPerfis')], ...(cur.perfis || []).map(p => [p, p])]);
+  const showBloco = (cur.blocos || []).length > 1, showPerfil = (cur.perfis || []).length > 1;
+  $('f-bloco').classList.toggle('hidden', !showBloco); $('f-perfil').classList.toggle('hidden', !showPerfil);
+  $('f-mod').classList.toggle('hidden', modsOf(cur).length < 2);
+  document.querySelectorAll('.col-bloco').forEach(e => e.classList.toggle('hidden', !showBloco));
+  document.querySelectorAll('.col-perfil').forEach(e => e.classList.toggle('hidden', !showPerfil));
+  $('ranking-body').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">${t('loading')}</td></tr>`;
   const id = cur.id;
   registros = await loadRegistros(id);
   if (cur?.id !== id) return;
@@ -526,22 +606,23 @@ function renderRanking() {
   if (!cur) return;
   const modId = $('f-mod').value, naipe = $('f-naipe').value, bloco = $('f-bloco').value, perfil = $('f-perfil').value;
   const mod = modById(cur, modId);
-  $('th-res').textContent = TIPOS[mod.tipo]?.label || 'Resultado';
+  $('th-res').textContent = t(mod.tipo) || 'Resultado';
   let recs = registros;
   if (naipe !== 'Todos') recs = recs.filter(r => r.naipe === naipe);
   if (bloco !== 'Geral') recs = recs.filter(r => r.bloco === bloco);
   if (perfil !== 'Todos') recs = recs.filter(r => r.perfil === perfil);
   let rows = bestPerAthlete(recs, cur, modId);
   if (document.body.classList.contains('tv')) rows = rows.slice(0, 10);
-  if (!rows.length) { $('ranking-body').innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Nenhum resultado registrado para este filtro.</td></tr>'; return; }
+  if (!rows.length) { $('ranking-body').innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">${t('none')}</td></tr>`; return; }
   const medal = ['bg-amber-100 text-amber-700 border-amber-300', 'bg-slate-200 text-slate-700 border-slate-300', 'bg-orange-100 text-orange-800 border-orange-200'];
+  const showBloco = (cur.blocos || []).length > 1, showPerfil = (cur.perfis || []).length > 1;
   $('ranking-body').innerHTML = rows.map((r, i) => `<tr class="hover:bg-slate-50">
     <td class="py-4 px-4 text-center"><span class="${i < 3 ? 'inline-block min-w-[2.5rem] px-3 py-1 rounded-full border font-black ' + medal[i] : 'font-bold text-slate-500'}">${i + 1}º</span></td>
-    <td class="py-4 px-4 font-bold text-slate-900">${esc(r.atleta)}</td>
-    <td class="py-4 px-4 text-slate-500 font-semibold">${esc(r.naipe || '-')}</td>
-    <td class="py-4 px-4 text-slate-600">${esc(r.perfil || '-')}</td>
-    <td class="py-4 px-4 text-slate-500">${esc(r.bloco || '-')}</td>
-    <td class="py-4 px-4 text-right font-mono font-black ${mod.tipo === 'pontos' ? 'text-purple-600' : 'text-emerald-600'}">${esc(fmtResult(r, cur))}</td></tr>`).join('');
+    <td class="py-4 px-4 font-bold text-slate-900 whitespace-nowrap">${flag(r.pais)}${esc(fullName(r))}</td>
+    <td class="py-4 px-4 text-slate-500 font-semibold">${esc(naipeNome(r.naipe) || '-')}</td>
+    <td class="py-4 px-4 text-slate-600 ${showPerfil ? '' : 'hidden'}">${esc(r.perfil || '-')}</td>
+    <td class="py-4 px-4 text-slate-500 ${showBloco ? '' : 'hidden'}">${esc(r.bloco || '-')}</td>
+    <td class="py-4 px-4 text-right font-mono font-black res-time ${mod.tipo === 'pontos' ? 'text-purple-600' : 'text-emerald-600'}">${esc(fmtResult(r, cur))}</td></tr>`).join('');
 }
 
 // ---------- modo TV ----------
@@ -562,9 +643,9 @@ function applyTV() {
   $('f-mod').value = s.mod.id; $('f-naipe').value = s.naipe; $('f-perfil').value = 'Todos';
   const ab = activeBloco(cur);
   $('f-bloco').value = ab ? ab.nome : 'Geral';
-  $('tv-sub').textContent = `${cur.nome} ${cur.subtitulo || ''}`.toUpperCase() + (ab ? ` · ${ab.nome.toUpperCase()}` : ' · RANKING GERAL');
+  $('tv-sub').textContent = `${cur.nome} ${cur.subtitulo || ''}`.toUpperCase() + ((cur.blocos || []).length > 1 ? (ab ? ` · ${ab.nome.toUpperCase()}` : ` · ${t('overall')}`) : '');
   $('tv-mod').textContent = s.mod.nome.toUpperCase();
-  $('tv-naipe').textContent = NAIPE_NOME[s.naipe] || s.naipe.toUpperCase();
+  $('tv-naipe').textContent = (s.naipe === 'Todos' ? '' : naipeNome(s.naipe)).toUpperCase();
   renderRanking();
 }
 function stopTV(silent) {
@@ -641,8 +722,8 @@ async function renderAdmin() {
 async function selectAdminDesafio(id) {
   adminDesafio = desafios.find(d => d.id === id); $('a-desafio').value = id;
   ['lancar', 'registros', 'painel'].forEach(t => document.querySelector(`[data-atab="${t}"]`).disabled = false);
-  registros = await loadRegistros(id);
-  subscribe(id, async () => { if (adminDesafio?.id === id) { registros = await loadRegistros(id); refreshAdminTab(); } });
+  registros = await loadRegistros(id, true);
+  subscribe(id, async () => { if (adminDesafio?.id === id) { registros = await loadRegistros(id, true); refreshAdminTab(); } });
   setupRecForm(); fillConfig(adminDesafio); switchATab(aTab);
 }
 function switchATab(t) {
@@ -661,7 +742,12 @@ function refreshAdminTab() {
 // lançar
 function setupRecForm() {
   const d = adminDesafio; if (!d) return;
-  $('rec-cred-wrap').classList.toggle('hidden', !d.pede_credencial);
+  const campos = camposOf(d);
+  $('rec-cred-wrap').classList.toggle('hidden', !campos.includes('credencial'));
+  ['sobrenome', 'pais', 'email'].forEach(c => document.querySelector('.campo-' + c).classList.toggle('hidden', !campos.includes(c)));
+  $('rec-atleta-lbl').textContent = campos.includes('sobrenome') ? 'Nome' : 'Nome completo';
+  $('rec-pais').required = campos.includes('pais'); $('rec-sobrenome').required = campos.includes('sobrenome'); $('rec-email').required = campos.includes('email');
+  fillSelect($('rec-pais'), [['', 'Selecione o país'], ...COUNTRIES.map(c => [c, countryName(c, 'pt-BR')]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))]);
   fillSelect($('rec-naipe'), (d.naipes || []).map(n => [n, n]));
   fillSelect($('rec-perfil'), (d.perfis || []).map(p => [p, p]));
   fillSelect($('rec-mod'), modsOf(d).map(m => [m.id, m.nome]));
@@ -693,7 +779,8 @@ function updateAthleteList() {
 }
 function autofillAthlete() {
   const n = $('rec-atleta').value.trim().toUpperCase(); const r = registros.find(x => x.atleta === n);
-  if (r && !$('rec-id').value) { if (r.naipe) $('rec-naipe').value = r.naipe; if (r.perfil) $('rec-perfil').value = r.perfil; if (r.credencial && !$('rec-cred').value) $('rec-cred').value = r.credencial; }
+  if (r && !$('rec-id').value) { if (r.naipe) $('rec-naipe').value = r.naipe; if (r.perfil) $('rec-perfil').value = r.perfil; if (r.credencial && !$('rec-cred').value) $('rec-cred').value = r.credencial;
+    if (r.sobrenome && !$('rec-sobrenome').value) $('rec-sobrenome').value = r.sobrenome; if (r.pais && !$('rec-pais').value) $('rec-pais').value = r.pais; if (r.email && !$('rec-email').value) $('rec-email').value = r.email; }
 }
 function renderBlocosStatus() {
   const bl = adminDesafio?.blocos || [];
@@ -723,12 +810,12 @@ async function saveRecord(e) {
       if (up.error) throw new Error('Falha ao enviar o print: ' + up.error.message);
       print_path = path;
     }
-    const row = { desafio_id: d.id, credencial: $('rec-cred').value.trim() || null, atleta: $('rec-atleta').value.trim().toUpperCase(), naipe: $('rec-naipe').value, perfil: $('rec-perfil').value, modalidade: modId, bloco: $('rec-bloco').value, resultado, valor, observacao: $('rec-obs').value.trim() || null };
+    const row = { desafio_id: d.id, credencial: $('rec-cred').value.trim() || null, atleta: $('rec-atleta').value.trim().toUpperCase(), sobrenome: $('rec-sobrenome').value.trim().toUpperCase() || null, pais: $('rec-pais').value || null, email: $('rec-email').value.trim().toLowerCase() || null, naipe: $('rec-naipe').value, perfil: $('rec-perfil').value, modalidade: modId, bloco: $('rec-bloco').value, resultado, valor, observacao: $('rec-obs').value.trim() || null };
     if (print_path) row.print_path = print_path;
     const id = $('rec-id').value;
     const { error } = id ? await sb.from('dv_registros').update(row).eq('id', id) : await sb.from('dv_registros').insert(row);
     if (error) throw error;
-    registros = await loadRegistros(d.id); updateAthleteList();
+    registros = await loadRegistros(d.id, true); updateAthleteList();
     resetRecForm(true);
     modal('Sucesso', id ? 'Registro atualizado.' : (resultado === PRESENCA ? 'Presença registrada.' : 'Resultado registrado.'));
   } catch (err) { modal('Erro', err.message || 'Não foi possível salvar.', 'error'); }
@@ -737,7 +824,7 @@ async function saveRecord(e) {
 function editRecord(id) {
   const r = registros.find(x => String(x.id) === String(id)); if (!r) return;
   switchATab('lancar');
-  $('rec-id').value = r.id; $('rec-cred').value = r.credencial || ''; $('rec-atleta').value = r.atleta;
+  $('rec-id').value = r.id; $('rec-cred').value = r.credencial || ''; $('rec-atleta').value = r.atleta; $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || '';
   $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil; $('rec-mod').value = r.modalidade;
   if (![...$('rec-bloco').options].some(o => o.value === r.bloco)) $('rec-bloco').insertAdjacentHTML('beforeend', `<option value="${esc(r.bloco)}">${esc(r.bloco)}</option>`);
   $('rec-bloco').value = r.bloco; $('rec-obs').value = r.observacao || '';
@@ -749,7 +836,7 @@ function editRecord(id) {
 }
 function deleteRecord(id) {
   const r = registros.find(x => String(x.id) === String(id)); if (!r) return;
-  confirmBox('Excluir registro?', `${r.atleta} · ${modById(adminDesafio, r.modalidade).nome} · ${r.resultado}. Não dá para desfazer.`, async () => {
+  confirmBox('Excluir registro?', `${fullName(r)} · ${modById(adminDesafio, r.modalidade).nome} · ${r.resultado}. Não dá para desfazer.`, async () => {
     const { error } = await sb.from('dv_registros').delete().eq('id', id);
     if (error) return modal('Erro', error.message, 'error');
     if (r.print_path) await sb.storage.from('dv-prints').remove([r.print_path]);
@@ -758,14 +845,14 @@ function deleteRecord(id) {
 }
 function filteredAdminRecords() {
   const q = $('r-search').value.trim().toUpperCase(), m = $('r-mod').value;
-  return registros.filter(r => (m === 'Todas' || r.modalidade === m) && (!q || (r.atleta || '').includes(q) || (r.credencial || '').toUpperCase().includes(q)));
+  return registros.filter(r => (m === 'Todas' || r.modalidade === m) && (!q || fullName(r).toUpperCase().includes(q) || (r.credencial || '').toUpperCase().includes(q) || (r.email || '').toUpperCase().includes(q)));
 }
 function renderAdminRecords() {
   const rows = filteredAdminRecords();
   $('r-body').innerHTML = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">
     <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${fmtDate(r.created_at)}</td>
-    <td class="px-2 font-bold">${esc(r.atleta)}${r.observacao ? ` <i class="fa-solid fa-comment text-slate-400" title="${esc(r.observacao)}"></i>` : ''}</td>
-    <td class="px-2 font-mono text-xs">${esc(r.credencial || '')}</td><td class="px-2">${esc(r.naipe || '')}</td><td class="px-2">${esc(r.perfil || '')}</td>
+    <td class="px-2 font-bold whitespace-nowrap">${flag(r.pais)}${esc(fullName(r))}${r.observacao ? ` <i class="fa-solid fa-comment text-slate-400" title="${esc(r.observacao)}"></i>` : ''}</td>
+    <td class="px-2 text-xs">${esc([r.credencial, r.pais, r.email].filter(Boolean).join(' · '))}</td><td class="px-2">${esc(r.naipe || '')}</td><td class="px-2">${esc(r.perfil || '')}</td>
     <td class="px-2">${esc(modById(adminDesafio, r.modalidade).nome)}</td><td class="px-2">${esc(r.bloco || '')}</td>
     <td class="px-2 text-right font-mono font-bold ${r.resultado === PRESENCA ? 'text-slate-400' : 'text-emerald-600'}">${esc(fmtResult(r, adminDesafio))}</td>
     <td class="px-2 text-right whitespace-nowrap">
@@ -777,8 +864,8 @@ function renderAdminRecords() {
 }
 function exportCSV() {
   const d = adminDesafio; if (!d) return;
-  const head = ['data', 'atleta', 'credencial', 'naipe', 'perfil', 'modalidade', 'bloco', 'resultado', 'observacao', 'print'];
-  const lines = [head.join(';'), ...registros.map(r => [fmtDate(r.created_at), r.atleta, r.credencial || '', r.naipe || '', r.perfil || '', modById(d, r.modalidade).nome, r.bloco || '', r.resultado || '', r.observacao || '', printUrl(r.print_path)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))];
+  const head = ['data', 'nome', 'sobrenome', 'pais', 'email', 'credencial', 'naipe', 'perfil', 'modalidade', 'bloco', 'resultado', 'observacao', 'print'];
+  const lines = [head.join(';'), ...registros.map(r => [fmtDate(r.created_at), r.atleta, r.sobrenome || '', r.pais ? countryName(r.pais, 'pt-BR') : '', r.email || '', r.credencial || '', r.naipe || '', r.perfil || '', modById(d, r.modalidade).nome, r.bloco || '', r.resultado || '', r.observacao || '', printUrl(r.print_path)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `registros-${d.slug}.csv`; a.click();
@@ -792,7 +879,7 @@ function drawBar(id, map) {
 }
 function renderPainel() {
   const d = adminDesafio; if (!d) return;
-  const uniq = new Set(registros.map(r => (r.credencial || '').trim() || r.atleta + '|' + r.naipe)).size;
+  const uniq = new Set(registros.map(r => (r.credencial || '').trim() || r.email || fullName(r) + '|' + r.naipe)).size;
   const res = registros.filter(r => r.resultado !== PRESENCA).length;
   const kp = [['Participações', registros.length, 'fa-users'], ['Pessoas únicas', uniq, 'fa-id-card'], ['Resultados no ranking', res, 'fa-stopwatch'], ['Presenças', registros.length - res, 'fa-hand']];
   $('kpis').innerHTML = kp.map(([l, v, i]) => `<div class="card p-5"><div class="text-xs font-black uppercase text-slate-500"><i class="fa-solid ${i} mr-1"></i>${l}</div><div class="text-3xl font-black text-cob-dark mt-1">${v}</div></div>`).join('');
@@ -811,8 +898,8 @@ function pdfRanking(top) {
     let rows = bestPerAthlete(n ? registros.filter(r => r.naipe === n) : registros, d, m.id);
     if (top) rows = rows.slice(0, top);
     if (!rows.length) return;
-    doc.autoTable({ startY: y, head: [[{ content: `${m.nome}${n ? ' · ' + (NAIPE_NOME[n] || n) : ''}`, colSpan: 5 }], ['Pos', 'Nome', 'Perfil', 'Bloco', TIPOS[m.tipo]?.label || 'Resultado']],
-      body: rows.map((r, i) => [`${i + 1}º`, r.atleta, r.perfil || '', r.bloco || '', fmtResult(r, d)]), theme: 'grid', headStyles: { fillColor: [0, 43, 73] }, styles: { fontSize: 9 } });
+    doc.autoTable({ startY: y, head: [[{ content: `${m.nome}${n ? ' · ' + (I18N.pt[n] || n) : ''}`, colSpan: 5 }], ['Pos', 'Nome', 'País', 'Bloco', TIPOS[m.tipo]?.label || 'Resultado']],
+      body: rows.map((r, i) => [`${i + 1}º`, fullName(r), r.pais ? countryName(r.pais, 'pt-BR') : (r.perfil || ''), r.bloco || '', fmtResult(r, d)]), theme: 'grid', headStyles: { fillColor: [0, 43, 73] }, styles: { fontSize: 9 } });
     y = doc.lastAutoTable.finalY + 8;
   }));
   doc.save(`${top ? 'podio' : 'ranking'}-${d.slug}.pdf`);
@@ -847,7 +934,10 @@ function fillConfig(d) {
   $('cfg-logo').value = d.logo_url || ''; $('cfg-img').value = d.imagem_url || ''; $('cfg-cor').value = d.cor || '#004A80';
   $('cfg-ordem').value = d.ordem ?? 0; $('cfg-naipes').value = (d.naipes || ['MAS', 'FEM']).join(', ');
   $('cfg-perfis').value = (d.perfis || ['Atleta', 'Público Geral']).join(', ');
-  $('cfg-publicado').checked = !!d.publicado; $('cfg-cred').checked = !!d.pede_credencial;
+  $('cfg-publicado').checked = !!d.publicado;
+  const cs = camposOf(d); document.querySelectorAll('.cfg-campo').forEach(c => c.checked = cs.includes(c.value));
+  $('cfg-idioma').value = d.idioma || 'pt';
+  const tm = d.tema || {}; $('cfg-modo').value = tm.modo || 'claro'; $('cfg-fundo').value = tm.fundo || '#110728'; $('cfg-cor2').value = tm.destaque || '#FCCD00'; $('cfg-fonte').value = tm.fonte || '';
   $('cfg-mods').innerHTML = ''; (d.modalidades || [{}]).forEach(addModRow);
   $('cfg-blocos').innerHTML = ''; (d.blocos || [{ nome: 'Bloco 1' }]).forEach(addBlocoRow);
   $('cfg-del').classList.toggle('hidden', !d.id);
@@ -869,7 +959,7 @@ async function saveDesafio(e) {
   });
   const blocos = [...document.querySelectorAll('.cfg-bloco')].map(r => ({ nome: r.querySelector('.b-nome').value.trim(), inicio: r.querySelector('.b-ini').value, fim: r.querySelector('.b-fim').value, modo: r.querySelector('.b-modo').value, status: r.querySelector('.b-status').value }));
   if (!modalidades.length) return modal('Atenção', 'Cadastre pelo menos uma modalidade.', 'error');
-  const row = { nome: $('cfg-nome').value.trim(), subtitulo: $('cfg-sub').value.trim() || null, slug: slugify($('cfg-slug').value), local: $('cfg-local').value.trim() || null, descricao: $('cfg-desc').value.trim() || null, logo_url: $('cfg-logo').value.trim() || null, imagem_url: $('cfg-img').value.trim() || null, cor: $('cfg-cor').value, ordem: Number($('cfg-ordem').value) || 0, naipes: list($('cfg-naipes').value).map(s => s.toUpperCase()), perfis: list($('cfg-perfis').value), publicado: $('cfg-publicado').checked, pede_credencial: $('cfg-cred').checked, modalidades, blocos };
+  const row = { nome: $('cfg-nome').value.trim(), subtitulo: $('cfg-sub').value.trim() || null, slug: slugify($('cfg-slug').value), local: $('cfg-local').value.trim() || null, descricao: $('cfg-desc').value.trim() || null, logo_url: $('cfg-logo').value.trim() || null, imagem_url: $('cfg-img').value.trim() || null, cor: $('cfg-cor').value, ordem: Number($('cfg-ordem').value) || 0, naipes: list($('cfg-naipes').value).map(s => s.toUpperCase()), perfis: list($('cfg-perfis').value), publicado: $('cfg-publicado').checked, pede_credencial: !!document.querySelector('.cfg-campo[value="credencial"]').checked, campos: [...document.querySelectorAll('.cfg-campo:checked')].map(c => c.value), idioma: $('cfg-idioma').value, tema: { modo: $('cfg-modo').value, fundo: $('cfg-fundo').value, destaque: $('cfg-cor2').value, fonte: $('cfg-fonte').value.trim() || null }, modalidades, blocos };
   const id = $('cfg-id').value;
   if (row.publicado) {
     const others = desafios.filter(d => d.publicado && d.id !== id);
@@ -899,7 +989,7 @@ function openScanner() {
   scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 160 } }, txt => {
     $('rec-cred').value = txt.trim(); closeScanner();
     const r = registros.find(x => x.credencial === txt.trim());
-    if (r) { $('rec-atleta').value = r.atleta; $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil; }
+    if (r) { $('rec-atleta').value = r.atleta; $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || ''; $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil; }
   }).catch(() => { closeScanner(); modal('Câmera', 'Não foi possível abrir a câmera.', 'error'); });
 }
 function closeScanner() {
