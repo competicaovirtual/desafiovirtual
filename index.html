@@ -1196,7 +1196,7 @@ async function saveCode(e) {
 }
 function genCode() {
   const ev = $('c-evento').value || adminDesafio?.nome || 'EVENT';
-  const base = ev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(w => !/^(IRONMAN|THE|DE|DA|DO)$/.test(w)).join('').slice(0, 10) || 'EVENT';
+  const base = ev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(w => !/^(IRONMAN|THE|DE|DA|DO|\d+)$/.test(w)).join('').slice(0, 12) || 'EVENT';
   $('c-codigo').value = `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 async function copyCodeLink(code) {
