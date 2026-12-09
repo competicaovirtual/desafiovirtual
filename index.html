@@ -755,9 +755,10 @@ function renderEventCards() {
     </button>`;
   }).join('');
 }
-function pickEvent(name) { scope = 'event'; $('f-bloco').value = name; updateScopeUI(); renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
+let pickedEvent = null, tvOnlyEvent = null;
+function pickEvent(name) { pickedEvent = name; scope = 'event'; $('f-bloco').value = name; updateScopeUI(); renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
 function pickMod(id) { $('f-mod').value = id; renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
-function setScope(s) { scope = s; updateScopeUI(); renderRanking(); }
+function setScope(s) { scope = s; if (s === 'global') pickedEvent = null; updateScopeUI(); renderRanking(); }
 function onBlocoFilter() { renderRanking(); updateScopeUI(); }
 function updateScopeUI() {
   if (!cur) return;
@@ -812,10 +813,13 @@ function tvStates() {
   const naipes = (cur?.naipes || []).length ? cur.naipes : ['Todos'];
   // eventos: cada evento ao vivo tem seu ranking próprio na TV, depois o global da temporada
   let scopes = [{ scope: 'event', ev: null }];
-  if (isEventos(cur)) { const act = activeBlocos(cur); const evs = act.length ? act : [lastBloco(cur)].filter(Boolean); scopes = [...evs.map(b => ({ scope: 'event', ev: b })), { scope: 'global', ev: null }]; }
+  const only = tvOnlyEvent && (cur?.blocos || []).find(b => b.nome === tvOnlyEvent);
+  if (isEventos(cur) && only) scopes = [{ scope: 'event', ev: only }];
+  else if (isEventos(cur)) { const act = activeBlocos(cur); const evs = act.length ? act : [lastBloco(cur)].filter(Boolean); scopes = [...evs.map(b => ({ scope: 'event', ev: b })), { scope: 'global', ev: null }]; }
   return modsOf(cur).flatMap(m => scopes.flatMap(sc => naipes.map(n => ({ mod: m, naipe: n, scope: sc.scope, ev: sc.ev }))));
 }
 function startTV() {
+  tvOnlyEvent = isEventos(cur) && scope === 'event' && pickedEvent ? pickedEvent : null;
   if (!cur || !tvStates().length) return;
   document.body.classList.add('tv'); $('btn-exit-tv').classList.remove('hidden');
   document.documentElement.requestFullscreen?.().catch(() => {});
