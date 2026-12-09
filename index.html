@@ -279,9 +279,9 @@ tailwind.config = { theme: { extend: {
         <button class="btn" data-atab="lancar" onclick="switchATab('lancar')"><i class="fa-solid fa-user-plus"></i><span data-a="tabRegister">Cadastrar</span></button>
         <button class="btn total-only" data-atab="registros" onclick="switchATab('registros')"><i class="fa-solid fa-list"></i><span data-a="tabRecords">Registros</span></button>
         <button class="btn total-only" data-atab="painel" onclick="switchATab('painel')"><i class="fa-solid fa-chart-column"></i><span data-a="tabDashboard">Painel</span></button>
-        <button class="btn total-only" data-atab="subeventos" onclick="switchATab('subeventos')"><i class="fa-solid fa-sitemap"></i><span data-a="tabSubs">Subeventos</span></button>
         <button class="btn total-only" data-atab="usuarios" onclick="switchATab('usuarios')"><i class="fa-solid fa-users-gear"></i><span data-a="tabUsers">Acessos</span></button>
         <button class="btn total-only" data-atab="config" onclick="switchATab('config')"><i class="fa-solid fa-gear"></i><span data-a="tabConfig">Configurar desafio</span></button>
+        <button class="btn total-only" data-atab="subeventos" onclick="switchATab('subeventos')"><i class="fa-solid fa-sitemap"></i><span data-a="tabSubs">Subeventos</span></button>
       </div>
 
       <!-- CADASTRAR -->
@@ -1087,7 +1087,7 @@ function autofillAthlete() {
 }
 function renderBlocosStatus() {
   const bl = adminDesafio?.blocos || [];
-  $('blocos-status').innerHTML = bl.length ? bl.map(b => { const s = blocoStatus(b); return `<div class="flex items-center justify-between border border-slate-200 rounded-xl p-3">
+  $('blocos-status').innerHTML = bl.length ? bl.map((b, i) => { const s = blocoStatus(b); return `<div class="flex items-center justify-between border border-slate-200 rounded-xl p-3 ${isAdmin ? 'cursor-pointer hover:border-[color:var(--acc2)] transition' : ''}" ${isAdmin ? `onclick="openSubEdit(${i})" title="${esc(ta('subEdit'))}"` : ''}>
       <div><div class="font-bold">${esc(b.nome)}</div><div class="text-xs text-slate-500">${b.modo === 'manual' ? ta('manual') : `${fmtDate(b.inicio)} → ${fmtDate(b.fim)}`}</div></div>
       <span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS[s]}">${ta(STATUS_KEY[s])}</span></div>`; }).join('') : '<p class="text-sm text-slate-500">-</p>';
 }
@@ -1250,7 +1250,7 @@ function renderSubs() {
   const bl = d.blocos || [];
   $('sub-list').innerHTML = bl.length ? bl.map((b, i) => {
     const st = blocoStatus(b), n = new Set(registros.filter(r => r.bloco === b.nome && r.resultado !== PRESENCA).map(r => fullName(r).toUpperCase())).size;
-    return `<div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+    return `<div class="border border-slate-200 rounded-2xl p-4 space-y-3 cursor-pointer hover:border-[color:var(--acc2)] transition ${$('sub-old').value === b.nome ? 'ev-card sel' : ''}" onclick="if (!event.target.closest('button')) editSub(${i})">
       <div class="flex items-start justify-between gap-2">${b.logo ? `<img src="${esc(b.logo)}" class="ev-logo" onerror="this.remove()">` : '<i class="fa-solid fa-flag-checkered text-2xl" style="color:var(--acc2)"></i>'}
         <span class="px-2 py-1 rounded-full text-xs font-black ${STATUS_CLS[st]}">${ta(STATUS_KEY[st])}</span></div>
       <div class="font-black">${esc(b.nome)}</div><div class="text-xs text-slate-500">${n} ${ta('subRiders')}</div>
@@ -1260,10 +1260,12 @@ function renderSubs() {
         <button class="btn !py-1 text-red-500" onclick="removeSub(${i})"><i class="fa-solid fa-trash"></i></button></div></div>`;
   }).join('') : `<p class="text-slate-400">${ta('nothing')}</p>`;
 }
+function openSubEdit(i) { switchATab('subeventos'); editSub(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function editSub(i) {
   const b = (adminDesafio.blocos || [])[i]; if (!b) return;
   $('sub-old').value = b.nome; $('sub-nome').value = b.nome; $('sub-logo').value = b.logo || ''; $('sub-status').value = blocoStatus(b) === 'Ativo' ? 'Ativo' : 'Encerrado';
   $('sub-form-title').textContent = ta('subEdit'); $('sub-cancel').classList.remove('hidden');
+  renderSubs(); $('sub-nome').focus();
 }
 async function persistSubs(blocos, rename) {
   const d = adminDesafio;
