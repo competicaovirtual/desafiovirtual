@@ -493,6 +493,7 @@ function blocoStatus(b) {
 }
 const STATUS_KEY = { Ativo: 'ativo', Aguardando: 'aguardando', Encerrado: 'encerrado' };
 function activeBloco(d) { return (d?.blocos || []).find(b => blocoStatus(b) === 'Ativo') || null; }
+function activeBlocos(d) { return (d?.blocos || []).filter(b => blocoStatus(b) === 'Ativo'); }
 function lastBloco(d) { const bl = d?.blocos || []; return activeBloco(d) || [...bl].reverse().find(b => blocoStatus(b) === 'Encerrado') || bl[0] || null; }
 const STATUS_CLS = { Ativo: 'bg-emerald-100 text-emerald-700', Aguardando: 'bg-amber-100 text-amber-700', Encerrado: 'bg-slate-200 text-slate-600' };
 
@@ -615,7 +616,7 @@ async function openDesafio(slug, goTo) {
         <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight head-font">${esc(cur.nome.toUpperCase())}${cur.subtitulo ? `<br><span style="color:var(--acc2)">${esc(cur.subtitulo.toUpperCase())}</span>` : ''}</h1>
         ${cur.descricao ? `<p class="text-slate-200 max-w-2xl">${esc(cur.descricao)}</p>` : ''}
         <div class="flex flex-wrap gap-2 text-xs font-bold">
-          ${ab ? `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(ab.nome)} · ${t('live')}</span>` : ''}
+          ${(ev ? activeBlocos(cur) : (ab ? [ab] : [])).map(b => `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(b.nome)} · ${t('live')}</span>`).join('')}
           ${season}
           ${cur.local ? `<span class="bg-white/10 px-3 py-1 rounded-full"><i class="fa-solid fa-location-dot mr-1"></i>${esc(cur.local)}</span>` : ''}
         </div>
@@ -704,8 +705,10 @@ function renderRanking() {
 // ---------- modo TV ----------
 function tvStates() {
   const naipes = (cur?.naipes || []).length ? cur.naipes : ['Todos'];
-  const scopes = isEventos(cur) ? ['event', 'global'] : ['event'];
-  return modsOf(cur).flatMap(m => scopes.flatMap(sc => naipes.map(n => ({ mod: m, naipe: n, scope: sc }))));
+  // eventos: cada evento ao vivo tem seu ranking próprio na TV, depois o global da temporada
+  let scopes = [{ scope: 'event', ev: null }];
+  if (isEventos(cur)) { const act = activeBlocos(cur); const evs = act.length ? act : [lastBloco(cur)].filter(Boolean); scopes = [...evs.map(b => ({ scope: 'event', ev: b })), { scope: 'global', ev: null }]; }
+  return modsOf(cur).flatMap(m => scopes.flatMap(sc => naipes.map(n => ({ mod: m, naipe: n, scope: sc.scope, ev: sc.ev }))));
 }
 function startTV() {
   if (!cur || !tvStates().length) return;
@@ -717,7 +720,7 @@ function startTV() {
 }
 function applyTV() {
   const st = tvStates(); const s = st[tvIdx % st.length];
-  const ev = isEventos(cur), lb = lastBloco(cur);
+  const ev = isEventos(cur), lb = s.ev || lastBloco(cur);
   $('f-mod').value = s.mod.id; $('f-naipe').value = s.naipe; $('f-perfil').value = 'Todos';
   scope = s.scope;
   if (ev) { if (lb) $('f-bloco').value = lb.nome; }
