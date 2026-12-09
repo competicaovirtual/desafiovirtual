@@ -75,6 +75,25 @@ tailwind.config = { theme: { extend: {
   body.dark #modal > div { background:var(--surface); color:var(--text); }
   body.dark .btn-sec { background:rgba(255,255,255,.08); color:#fff; }
   .ev-card.sel { outline:3px solid var(--acc2); outline-offset:-3px; }
+  .m-sub { display:none; }
+  @media (max-width: 640px) {
+    #main-header > div { height:3.75rem; }
+    #brand-title, #brand-sub { display:none; }
+    #brand-logo { max-height:1.9rem !important; }
+    #main-container { padding-top:1rem; padding-left:.75rem; padding-right:.75rem; }
+    #d-hero { padding:1.5rem !important; border-radius:1.25rem; }
+    #d-hero h1 { font-size:2.1rem; }
+    #ranking-table th:nth-child(n+3):not(:last-child), #ranking-table td:nth-child(n+3):not(:last-child) { display:none; }
+    #ranking-table th, #ranking-table td { padding:.65rem .5rem !important; }
+    #ranking-table td:nth-child(2) { white-space:normal; font-size:.95rem; }
+    #ranking-table th:first-child { width:3rem; }
+    .m-sub { display:block; font-weight:600; font-size:.72rem; opacity:.6; margin-top:.15rem; padding-left:2.1rem; }
+    #ranking-block .flex-wrap > select { flex:1 1 45%; width:auto !important; }
+    #ranking-block .flex-wrap > button { flex:1 1 100%; justify-content:center; }
+    .ev-card { padding:1rem !important; }
+    .ev-logo { height:48px; }
+  }
+  body.tv .m-sub { display:none !important; }
   #tv-img { background:#fff; padding:8px 12px; border-radius:14px; }
   .ev-logo { height:64px; width:auto; max-width:170px; object-fit:contain; background:#fff; padding:6px 10px; border-radius:10px; }
   body:not(.dark) .logo-chip { background: var(--chip-bg, #110728); padding: .35rem .6rem; border-radius: .5rem; }
@@ -651,13 +670,12 @@ function route() {
     return;
   }
   if (p1 === 'promoter') { openPromo(p2 ? decodeURIComponent(p2) : null); return; }
-  if (p1 === 'tv') { $('nav-home').className = 'btn tab-on'; openTVLink(p2 ? decodeURIComponent(p2) : null); return; }
   if (p1 === 'd' && p2) { openDesafio(p2); return; }
   openDesafio(null, p1 === 'ranking' ? 'event' : p1 === 'global' ? 'global' : null);
 }
 window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tvRefresh(); });
-window.addEventListener('online', () => tvRefresh());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) liveRefresh(); });
+window.addEventListener('online', () => liveRefresh());
 
 // ---------- dados ----------
 async function loadDesafios() {
@@ -733,6 +751,8 @@ async function openDesafio(slug, goTo) {
   if (cur?.id !== id) return;
   renderRanking();
   if (goTo) setTimeout(() => $('ranking-block').scrollIntoView({ behavior: 'smooth' }), 50);
+  const tvBack = sessionStorage.getItem('dv_tv');
+  if (tvBack) { sessionStorage.removeItem('dv_tv'); try { const o = JSON.parse(tvBack); if (o.ev && (cur.blocos || []).some(b => b.nome === o.ev)) { pickedEvent = o.ev; scope = 'event'; $('f-bloco').value = o.ev; } startTV(); } catch (e) {} }
   subscribe(id, async () => { if (cur?.id === id) { registros = await loadRegistros(id); renderRanking(); } });
 }
 function fillSelect(sel, opts, keep = true) {
@@ -807,7 +827,7 @@ function renderRanking() {
   const medal = ['bg-amber-100 text-amber-700 border-amber-300', 'bg-slate-200 text-slate-700 border-slate-300', 'bg-orange-100 text-orange-800 border-orange-200'];
   $('ranking-body').innerHTML = rows.map((r, i) => `<tr class="row hover:bg-slate-50">
     <td class="py-4 px-4 text-center"><span class="${i < 3 ? 'inline-block min-w-[2.5rem] px-3 py-1 rounded-full border font-black ' + medal[i] : 'font-bold text-slate-500'}">${i + 1}${LANG === 'en' ? '' : 'º'}</span></td>
-    <td class="py-4 px-4 font-bold text-slate-900 whitespace-nowrap">${flag(r.pais)}${esc(fullName(r))}</td>
+    <td class="py-4 px-4 font-bold text-slate-900 whitespace-nowrap">${flag(r.pais)}${esc(fullName(r))}<div class="m-sub">${esc([naipeNome(r.naipe), showPerfil ? r.perfil : '', showBloco ? r.bloco : ''].filter(Boolean).join(' · '))}</div></td>
     <td class="py-4 px-4 text-slate-500 font-semibold">${esc(naipeNome(r.naipe) || '-')}</td>
     <td class="py-4 px-4 text-slate-600 ${showPerfil ? '' : 'hidden'}">${esc(r.perfil || '-')}</td>
     <td class="py-4 px-4 text-slate-500 ${showBloco ? '' : 'hidden'}">${esc(r.bloco || '-')}</td>
@@ -824,27 +844,29 @@ function tvStates() {
   else if (isEventos(cur)) { const act = activeBlocos(cur); const evs = act.length ? act : [lastBloco(cur)].filter(Boolean); scopes = [...evs.map(b => ({ scope: 'event', ev: b })), { scope: 'global', ev: null }]; }
   return modsOf(cur).flatMap(m => scopes.flatMap(sc => naipes.map(n => ({ mod: m, naipe: n, scope: sc.scope, ev: sc.ev }))));
 }
-// link direto do modo TV (#/tv ou #/tv/<evento>): bom para smart TV, abre já no telão e se atualiza sozinho
-async function openTVLink(evName) {
-  await openDesafio(null);
-  if (!cur) return;
-  if (evName && (cur.blocos || []).some(b => b.nome === evName)) { pickedEvent = evName; scope = 'event'; $('f-bloco').value = evName; } else { pickedEvent = null; }
-  startTV();
-}
-let tvPoll = null, tvReloadAt = 0;
-async function tvRefresh() {
-  if (!cur || !document.body.classList.contains('tv')) return;
+// atualização automática em qualquer navegador (inclusive smart TV): além do tempo real,
+// busca os dados de novo a cada 15 s enquanto o ranking estiver na tela
+let tvReloadAt = 0, liveBusy = false;
+async function liveRefresh() {
+  if (!cur || liveBusy || document.hidden || $('view-desafio').classList.contains('hidden')) return;
+  liveBusy = true;
   try {
     const id = cur.id;
     const { data } = await sb.from('dv_desafios').select('*').eq('id', id).maybeSingle();
-    if (data) { cur = data; const i = desafios.findIndex(d => d.id === id); if (i >= 0) desafios[i] = data; }
+    if (data && cur?.id === id) { cur = data; const i = desafios.findIndex(d => d.id === id); if (i >= 0) desafios[i] = data; }
     const recs = await loadRegistros(id);
-    if (cur?.id === id && Array.isArray(recs)) registros = recs;
-    applyTV();
+    if (cur?.id === id && Array.isArray(recs)) {
+      registros = recs;
+      if (document.body.classList.contains('tv')) applyTV(); else renderRanking();
+    }
   } catch (e) { /* rede instável: tenta de novo no próximo ciclo */ }
-  // recarrega a página inteira de vez em quando (navegadores de TV acumulam memória e perdem conexão)
-  if (Date.now() > tvReloadAt && navigator.onLine !== false) location.reload();
+  liveBusy = false;
+  // no modo TV, recarrega a página a cada hora (TVs acumulam memória) e volta direto para o telão
+  if (document.body.classList.contains('tv') && Date.now() > tvReloadAt && navigator.onLine !== false) {
+    sessionStorage.setItem('dv_tv', JSON.stringify({ ev: tvOnlyEvent || '' })); location.reload();
+  }
 }
+setInterval(liveRefresh, 15000);
 function startTV() {
   tvOnlyEvent = isEventos(cur) && scope === 'event' && pickedEvent ? pickedEvent : null;
   if (!cur || !tvStates().length) return;
@@ -853,9 +875,7 @@ function startTV() {
   $('tv-logo').src = cur.logo_url || ''; $('tv-img').src = cur.imagem_url || '';
   $('tv-logo').style.display = cur.logo_url ? '' : 'none'; $('tv-img').style.display = cur.imagem_url ? '' : 'none';
   tvIdx = 0; applyTV(); clearInterval(tvTimer); tvTimer = setInterval(() => { tvIdx++; applyTV(); }, 10000);
-  clearInterval(tvPoll); tvPoll = setInterval(tvRefresh, 15000); tvReloadAt = Date.now() + 60 * 60 * 1000;
-  const link = '#/tv' + (tvOnlyEvent ? '/' + encodeURIComponent(tvOnlyEvent) : '');
-  if (location.hash !== link) history.replaceState(null, '', link);
+  tvReloadAt = Date.now() + 60 * 60 * 1000;
 }
 function applyTV() {
   const st = tvStates(); const s = st[tvIdx % st.length];
@@ -875,8 +895,7 @@ function applyTV() {
   updateScopeUI(); renderRanking();
 }
 function stopTV(silent) {
-  clearInterval(tvTimer); tvTimer = null; clearInterval(tvPoll); tvPoll = null;
-  if (!silent && location.hash.startsWith('#/tv')) history.replaceState(null, '', '#/');
+  clearInterval(tvTimer); tvTimer = null;
   if (!document.body.classList.contains('tv')) return;
   document.body.classList.remove('tv'); $('btn-exit-tv').classList.add('hidden');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
