@@ -82,7 +82,7 @@ tailwind.config = { theme: { extend: {
     </a>
     <nav class="flex items-center gap-1 sm:gap-2">
       <a href="#/" id="nav-home" class="btn tab-off"><i class="fa-solid fa-house"></i><span class="hidden md:inline" data-t="home">Início</span></a>
-      <a href="#/ranking" id="nav-rank" class="btn tab-off"><i class="fa-solid fa-flag-checkered"></i><span class="hidden md:inline" data-t="navEvent">Ranking</span></a>
+      <a href="#/ranking" id="nav-rank" class="btn tab-off hidden"><i class="fa-solid fa-flag-checkered"></i><span class="hidden md:inline" data-t="navEvent">Ranking</span></a>
       <a href="#/global" id="nav-global" class="btn tab-off hidden"><i class="fa-solid fa-earth-americas"></i><span class="hidden md:inline" data-t="navGlobal">Ranking Global</span></a>
       <a href="#/admin" id="nav-admin" class="btn tab-off"><i class="fa-solid fa-shield-halved"></i><span class="hidden md:inline" data-t="admin">Painel</span></a>
     </nav>
@@ -549,7 +549,7 @@ function setBrand(d, publicView = true) {
   $('brand-sub').textContent = d?.subtitulo || '';
   $('brand-sub').classList.toggle('hidden', !d?.subtitulo);
   $('footer-title').textContent = d ? `${d.nome}${d.subtitulo ? ' · ' + d.subtitulo : ''}` : 'Desafios Virtuais';
-  $('nav-global').classList.toggle('hidden', !isEventos(d));
+  // menu simplificado: rankings ficam só na página inicial
   document.title = d ? `${d.nome}${d.subtitulo ? ' | ' + d.subtitulo : ''}` : 'Desafios Virtuais';
 }
 
