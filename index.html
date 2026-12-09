@@ -43,7 +43,7 @@ tailwind.config = { theme: { extend: {
   .flag { display:inline-block; width:24px; height:18px; object-fit:cover; border-radius:3px; vertical-align:-3px; box-shadow:0 0 0 1px rgba(0,0,0,.12); margin-right:.6rem; }
   body.tv .flag { width:40px; height:30px; vertical-align:-7px; margin-right:.9rem; }
   .head-font { font-family: var(--font-head, inherit); }
-  /* tema escuro (ex.: Rouvy), só nas páginas públicas */
+  /* tema escuro (ex.: Rouvy), em todas as páginas */
   body.dark { --bg:#110728; --surface:#1d1040; --text:#fff; --muted:#b9b0d4; --line:rgba(255,255,255,.1); background:var(--bg) !important; color:var(--text); }
   body.dark #main-header { background:rgba(17,7,40,.92) !important; border-color:var(--line) !important; }
   body.dark #main-footer { background:var(--bg) !important; border-color:var(--line) !important; color:var(--muted); }
@@ -65,6 +65,17 @@ tailwind.config = { theme: { extend: {
   body.dark #brand-mark { background:var(--acc); }
   body.dark .scope-on { background:var(--acc2); color:var(--bg); }
   .scope-on { background:#002B49; color:#fff; }
+  body.dark .bg-white, body.dark .bg-white\/95 { background:var(--surface) !important; }
+  body.dark .bg-cob-light { background:var(--bg) !important; }
+  body.dark .bg-cob-dark { background:var(--acc) !important; color:#fff !important; }
+  body.dark .bg-slate-100 { background:rgba(255,255,255,.06) !important; }
+  body.dark .text-slate-700 { color:var(--text) !important; }
+  body.dark .border, body.dark .border-b, body.dark .border-t { border-color:var(--line) !important; }
+  body.dark .divide-y > * + * { border-color:var(--line) !important; }
+  body.dark #modal > div { background:var(--surface); color:var(--text); }
+  body.dark .btn-sec { background:rgba(255,255,255,.08); color:#fff; }
+  .ev-card.sel { outline:3px solid var(--acc2); outline-offset:-3px; }
+  .ev-logo { height:56px; width:auto; max-width:160px; object-fit:contain; }
   body:not(.dark) .logo-chip { background: var(--chip-bg, #110728); padding: .35rem .6rem; border-radius: .5rem; }
 </style>
 </head>
@@ -103,6 +114,10 @@ tailwind.config = { theme: { extend: {
   <!-- PÁGINA DO DESAFIO -->
   <section id="view-desafio" class="space-y-8 animate-fadeIn hidden">
     <div id="d-hero" class="no-tv relative rounded-3xl p-8 md:p-10 overflow-hidden shadow-xl text-white"></div>
+    <div id="d-events-wrap" class="no-tv space-y-3 hidden">
+      <h3 class="text-xl font-black head-font" data-t="eventsTitle">Eventos</h3>
+      <div id="d-events" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
     <div id="d-mods" class="no-tv grid grid-cols-1 md:grid-cols-3 gap-6"></div>
 
     <div id="tv-head" class="hidden items-center justify-between gap-6 rounded-3xl p-6 text-white" style="background:var(--acc)">
@@ -481,6 +496,9 @@ const I18N = {
 let LANG = 'pt';
 const t = k => (I18N[LANG] || I18N.pt)[k] ?? I18N.pt[k] ?? k;
 const naipeNome = n => (I18N[LANG] || I18N.pt)[n] || n;
+Object.assign(I18N.pt, { eventsTitle:'Eventos', riders:'atletas', seeLeaderboard:'Ver ranking', final:'Encerrado', soon:'Em breve' });
+Object.assign(I18N.en, { eventsTitle:'Events', riders:'riders', seeLeaderboard:'Leaderboard', final:'Final', soon:'Coming soon' });
+Object.assign(I18N.es, { eventsTitle:'Eventos', riders:'atletas', seeLeaderboard:'Ver clasificación', final:'Finalizado', soon:'Próximamente' });
 Object.assign(I18N.pt, { navPromo:'Promotor', promoTitle:'Painel do promotor', promoCodeHint:'Digite o código do evento que o organizador te passou.', promoEnter:'Entrar', promoExit:'Sair', promoBadCode:'Código inválido ou desativado.', pFirstName:'Nome', pFullName:'Nome completo', pLastName:'Sobrenome', pCountry:'País', pSelectCountry:'Selecione o país', pEmail:'E-mail', pCategory:'Naipe', pEvent:'Evento', pModality:'Modalidade', pSave:'Salvar resultado', pLast:'Últimos lançamentos', pSaved:'Resultado salvo!', pNoEvent:'Nenhum evento ao vivo agora.', pBadTime:'Tempo inválido. Use M:SS.d (ex.: 0:21.4).', pBadValue:'Valor inválido.', pTime:'Tempo', pPoints:'Pontos', pDist:'Distância (km)', pError:'Não foi possível salvar: ' });
 Object.assign(I18N.en, { navPromo:'Promoter', promoTitle:'Promoter panel', promoCodeHint:'Enter the event code you got from the organizer.', promoEnter:'Enter', promoExit:'Exit', promoBadCode:'Invalid or disabled code.', pFirstName:'First name', pFullName:'Full name', pLastName:'Last name', pCountry:'Country', pSelectCountry:'Select country', pEmail:'E-mail', pCategory:'Category', pEvent:'Event', pModality:'Discipline', pSave:'Save result', pLast:'Latest entries', pSaved:'Result saved!', pNoEvent:'No event is live right now.', pBadTime:'Invalid time. Use M:SS.d (e.g. 0:21.4).', pBadValue:'Invalid value.', pTime:'Time', pPoints:'Points', pDist:'Distance (km)', pError:'Could not save: ' });
 Object.assign(I18N.es, { navPromo:'Promotor', promoTitle:'Panel del promotor', promoCodeHint:'Ingresa el código del evento que te dio el organizador.', promoEnter:'Entrar', promoExit:'Salir', promoBadCode:'Código inválido o desactivado.', pFirstName:'Nombre', pFullName:'Nombre completo', pLastName:'Apellido', pCountry:'País', pSelectCountry:'Selecciona el país', pEmail:'E-mail', pCategory:'Categoría', pEvent:'Evento', pModality:'Modalidad', pSave:'Guardar resultado', pLast:'Últimos registros', pSaved:'¡Resultado guardado!', pNoEvent:'No hay ningún evento en vivo ahora.', pBadTime:'Tiempo inválido. Usa M:SS.d (ej.: 0:21.4).', pBadValue:'Valor inválido.', pTime:'Tiempo', pPoints:'Puntos', pDist:'Distancia (km)', pError:'No se pudo guardar: ' });
@@ -496,6 +514,7 @@ const ADM = {
   pt: { email:'E-mail', password:'Senha', firstAccess:'Primeiro acesso (criar senha)', forgot:'Esqueci a senha', loginTitle:'Painel', loginHint:'Entre com o e-mail autorizado.', signupTitle:'Primeiro acesso', signupHint:'Crie sua senha (mín. 8 caracteres). Você receberá um e-mail de confirmação.', resetTitle:'Recuperar senha', resetHint:'Enviaremos um link para criar uma nova senha.', enter:'Entrar', createPass:'Criar senha', sendLink:'Enviar link', newPassTitle:'Definir nova senha', newPassPh:'Nova senha (mín. 8 caracteres)', savePass:'Salvar senha', denied:'Este e-mail não tem permissão de acesso. Peça ao organizador para liberar.', logout:'Sair', challenge:'Desafio', newChallenge:'Novo desafio (novo cliente)', tabRegister:'Cadastrar', tabRecords:'Registros', tabDashboard:'Painel', tabUsers:'Acessos', tabConfig:'Configurar desafio', newRecord:'Novo cadastro', editRecord:'Editar cadastro', cancelEdit:'Cancelar edição', credential:'Credencial', optional:'opcional', firstName:'Nome', fullName:'Nome completo', lastName:'Sobrenome', country:'País', selectCountry:'Selecione o país', category:'Naipe', profile:'Perfil', modality:'Modalidade', bloco:'Bloco', evento:'Evento', blocos:'Blocos', eventos:'Eventos', screenshot:'Print do resultado', inactiveNote:'Este bloco/evento não está ativo: o cadastro será salvo como PRESENÇA (não entra no ranking).', forceResult:'Lançar resultado mesmo assim (correção)', notes:'Observação', save:'Salvar', lastEntries:'Últimos cadastros', searchPh:'Buscar nome, credencial ou e-mail', allMods:'Todas as modalidades', allBlocos:'Todos', date:'Data', name:'Nome', contact:'Contato', result:'Resultado', by:'Por', byCountry:'Por país', byCategory:'Por naipe', reports:'Relatórios', pdfPodium:'PDF pódio (top 3 por naipe)', pdfFull:'PDF ranking completo', csvAll:'Todos os registros (CSV)', addUser:'Adicionar acesso', userName:'Nome', level:'Nível', levelPromoter:'Promotor (só cadastra atletas)', levelTotal:'Total (tudo)', users:'Acessos', scope:'Escopo', allChallenges:'Todos os desafios', allEventos:'Todos os eventos', userHelp:'A pessoa entra no painel com esse e-mail, usando "Primeiro acesso" para criar a senha.', cfgLive:'No ar (é o desafio que o site mostra)', cfgName:'Nome', cfgSub:'Subtítulo', cfgSlug:'Endereço (slug)', cfgLocal:'Local', cfgDesc:'Descrição', cfgLogo:'Logo (arquivo ou URL)', cfgImg:'Imagem de destaque (arquivo ou URL)', cfgColor:'Cor principal', cfgLang:'Idioma do site', cfgNaipes:'Naipes (vírgula)', cfgPerfis:'Perfis (vírgula)', cfgFields:'Dados do atleta (além do nome)', emailPrivate:'E-mail (privado, só no painel)', cfgLook:'Visual', light:'Claro', dark:'Escuro', cfgBg:'Fundo (escuro)', cfgAccent:'Destaque botões', cfgFont:'Fonte dos títulos (Google Fonts)', cfgBlocoLabel:'Divisão do desafio', optBlocos:'Blocos', optEventos:'Eventos (ranking por evento + global)', cfgSeason:'Temporada (ranking global)', cfgSeasonEnd:'Fim da temporada', modalities:'Modalidades', blocosHelp:'Automático: ativo entre início e fim. Manual: você liga e desliga.', deleteChallenge:'Excluir desafio', saveChallenge:'Salvar desafio', configTitle:'Configurar desafio', newChallengeTitle:'Novo desafio', participations:'Participações', uniquePeople:'Pessoas únicas', inRanking:'Resultados no ranking', presences:'Presenças', byBloco:'Por bloco', byEvento:'Por evento', ativo:'Ativo', aguardando:'Aguardando', encerrado:'Encerrado', manual:'Manual', auto:'Automático', activation:'Ativação / presença', success:'Pronto', error:'Erro', attention:'Atenção', saved:'Cadastro salvo.', presenceSaved:'Presença registrada.', updated:'Cadastro atualizado.', invalidTime:'Tempo inválido. Use MM:SS.d (ex.: 4:12.3) ou HH:MM:SS.', invalidValue:'Valor inválido.', deleteRecordQ:'Excluir cadastro?', cannotUndo:'Não dá para desfazer.', cancel:'Cancelar', confirm:'Confirmar', ok:'OK', removeUserQ:'Remover acesso?', levelBadgeTotal:'ACESSO TOTAL', levelBadgePromoter:'PROMOTOR', nothing:'Nenhum registro.', records:'registro(s)', wrongLogin:'E-mail ou senha incorretos.', notConfirmed:'Confirme seu e-mail pelo link recebido antes de entrar.', passShort:'A senha precisa ter pelo menos 8 caracteres.', signupOk:'Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.', resetOk:'Se o e-mail estiver cadastrado, o link foi enviado.', passUpdated:'Senha atualizada.', userSaved:'Acesso salvo.', needModality:'Cadastre pelo menos uma modalidade.', dupSlug:'Já existe um desafio com esse endereço (slug).', savedLive:'Este é agora o desafio que o site mostra. Qualquer outro saiu do ar.', savedOff:'Desafio salvo fora do ar.', deleteChallengeQ:'Excluir desafio?', liveTag:'NO AR', offTag:'fora do ar', start:'Início', end:'Fim', timeLbl:'Tempo', pointsLbl:'Pontos', distLbl:'Distância (km)', smaller:'menor vence', bigger:'maior vence', modName:'Nome (ex.: Ciclismo)', modDesc:'Descrição', modImg:'Imagem', blocoName:'Nome', camera:'Não foi possível abrir a câmera.', printFail:'Falha ao enviar o print: ' },
   en: { email:'E-mail', password:'Password', firstAccess:'First access (create password)', forgot:'Forgot password', loginTitle:'Admin', loginHint:'Sign in with your authorized e-mail.', signupTitle:'First access', signupHint:'Create your password (min. 8 characters). You will receive a confirmation e-mail.', resetTitle:'Reset password', resetHint:'We will send you a link to create a new password.', enter:'Sign in', createPass:'Create password', sendLink:'Send link', newPassTitle:'Set a new password', newPassPh:'New password (min. 8 characters)', savePass:'Save password', denied:'This e-mail has no access. Ask the organizer to grant it.', logout:'Sign out', challenge:'Challenge', newChallenge:'New challenge (new client)', tabRegister:'Register', tabRecords:'Records', tabDashboard:'Dashboard', tabUsers:'Access', tabConfig:'Challenge settings', newRecord:'New entry', editRecord:'Edit entry', cancelEdit:'Cancel edit', credential:'Credential', optional:'optional', firstName:'First name', fullName:'Full name', lastName:'Last name', country:'Country', selectCountry:'Select country', category:'Category', profile:'Profile', modality:'Discipline', bloco:'Stage', evento:'Event', blocos:'Stages', eventos:'Events', screenshot:'Result screenshot', inactiveNote:'This event is not active: the entry will be saved as attendance only (not ranked).', forceResult:'Save the result anyway (correction)', notes:'Notes', save:'Save', lastEntries:'Latest entries', searchPh:'Search name, credential or e-mail', allMods:'All disciplines', allBlocos:'All', date:'Date', name:'Name', contact:'Contact', result:'Result', by:'By', byCountry:'By country', byCategory:'By category', reports:'Reports', pdfPodium:'Podium PDF (top 3 per category)', pdfFull:'Full ranking PDF', csvAll:'All records (CSV)', addUser:'Add access', userName:'Name', level:'Level', levelPromoter:'Promoter (register riders only)', levelTotal:'Full access', users:'Access', scope:'Scope', allChallenges:'All challenges', allEventos:'All events', userHelp:'They sign in with this e-mail, using "First access" to create a password.', cfgLive:'Live (the challenge the site shows)', cfgName:'Name', cfgSub:'Subtitle', cfgSlug:'Address (slug)', cfgLocal:'Location', cfgDesc:'Description', cfgLogo:'Logo (file or URL)', cfgImg:'Featured image (file or URL)', cfgColor:'Main color', cfgLang:'Site language', cfgNaipes:'Categories (comma)', cfgPerfis:'Profiles (comma)', cfgFields:'Rider data (besides name)', emailPrivate:'E-mail (private, admin only)', cfgLook:'Look', light:'Light', dark:'Dark', cfgBg:'Background (dark)', cfgAccent:'Button accent', cfgFont:'Heading font (Google Fonts)', cfgBlocoLabel:'Challenge split', optBlocos:'Stages', optEventos:'Events (event + global ranking)', cfgSeason:'Season (global ranking)', cfgSeasonEnd:'Season end', modalities:'Disciplines', blocosHelp:'Automatic: active between start and end. Manual: you switch it on and off.', deleteChallenge:'Delete challenge', saveChallenge:'Save challenge', configTitle:'Challenge settings', newChallengeTitle:'New challenge', participations:'Entries', uniquePeople:'Unique riders', inRanking:'Ranked results', presences:'Attendance only', byBloco:'By stage', byEvento:'By event', ativo:'Active', aguardando:'Upcoming', encerrado:'Closed', manual:'Manual', auto:'Automatic', activation:'Attendance only', success:'Done', error:'Error', attention:'Attention', saved:'Entry saved.', presenceSaved:'Attendance saved.', updated:'Entry updated.', invalidTime:'Invalid time. Use MM:SS.d (e.g. 4:12.3) or HH:MM:SS.', invalidValue:'Invalid value.', deleteRecordQ:'Delete entry?', cannotUndo:'This cannot be undone.', cancel:'Cancel', confirm:'Confirm', ok:'OK', removeUserQ:'Remove access?', levelBadgeTotal:'FULL ACCESS', levelBadgePromoter:'PROMOTER', nothing:'No records.', records:'record(s)', wrongLogin:'Wrong e-mail or password.', notConfirmed:'Confirm your e-mail through the link you received before signing in.', passShort:'The password must have at least 8 characters.', signupOk:'Account created. Confirm through the link sent to your e-mail, then sign in.', resetOk:'If the e-mail is registered, the link was sent.', passUpdated:'Password updated.', userSaved:'Access saved.', needModality:'Add at least one discipline.', dupSlug:'A challenge with this address (slug) already exists.', savedLive:'This is now the challenge the site shows. Any other one went offline.', savedOff:'Challenge saved offline.', deleteChallengeQ:'Delete challenge?', liveTag:'LIVE', offTag:'offline', start:'Start', end:'End', timeLbl:'Time', pointsLbl:'Points', distLbl:'Distance (km)', smaller:'lowest wins', bigger:'highest wins', modName:'Name (e.g. Cycling)', modDesc:'Description', modImg:'Image', blocoName:'Name', camera:'Could not open the camera.', printFail:'Screenshot upload failed: ' }
 };
+ADM_EXTRA.pt.eventLogo = 'Logo do evento (URL, opcional)'; ADM_EXTRA.en.eventLogo = 'Event logo (URL, optional)';
 Object.assign(ADM.pt, ADM_EXTRA.pt); Object.assign(ADM.en, ADM_EXTRA.en);
 let ALANG = localStorage.getItem('dv_alang') || null;
 const ta = k => (ADM[ALANG || 'pt'] || ADM.pt)[k] ?? ADM.pt[k] ?? k;
@@ -625,7 +644,7 @@ function route() {
   on('nav-promo', p1 === 'promoter'); on('nav-home', !p1 || p1 === 'd'); on('nav-rank', p1 === 'ranking'); on('nav-global', p1 === 'global'); on('nav-admin', p1 === 'admin');
   if (p1 === 'admin') {
     $('view-admin').classList.remove('hidden');
-    (async () => { if (!cur) { if (!desafios.length) await loadDesafios(); const pub = desafios.find(d => d.publicado); if (pub) { cur = pub; setBrand(pub, false); } } applyTheme(null); renderAdmin(); })();
+    (async () => { if (!cur) { if (!desafios.length) await loadDesafios(); const pub = desafios.find(d => d.publicado); if (pub) { cur = pub; } } if (cur) setBrand(cur); renderAdmin(); })();
     return;
   }
   if (p1 === 'promoter') { openPromo(); return; }
@@ -678,7 +697,7 @@ async function openDesafio(slug, goTo) {
         <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight head-font">${esc(cur.nome.toUpperCase())}${cur.subtitulo ? `<br><span style="color:var(--acc2)">${esc(cur.subtitulo.toUpperCase())}</span>` : ''}</h1>
         ${cur.descricao ? `<p class="text-slate-200 max-w-2xl">${esc(cur.descricao)}</p>` : ''}
         <div class="flex flex-wrap gap-2 text-xs font-bold">
-          ${(ev ? activeBlocos(cur) : (ab ? [ab] : [])).map(b => `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(b.nome)} · ${t('live')}</span>`).join('')}
+          ${(ev ? [] : (ab ? [ab] : [])).map(b => `<span class="bg-emerald-500 px-3 py-1 rounded-full">● ${esc(b.nome)} · ${t('live')}</span>`).join('')}
           ${season}
           ${cur.local ? `<span class="bg-white/10 px-3 py-1 rounded-full"><i class="fa-solid fa-location-dot mr-1"></i>${esc(cur.local)}</span>` : ''}
         </div>
@@ -714,6 +733,29 @@ function fillSelect(sel, opts, keep = true) {
   const v = sel.value; sel.innerHTML = opts.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
   if (keep && opts.some(o => o[0] === v)) sel.value = v;
 }
+function eventOrder(d) {
+  const rank = { Ativo: 0, Aguardando: 1, Encerrado: 2 };
+  return [...(d?.blocos || [])].sort((a, b) => (rank[blocoStatus(a)] ?? 3) - (rank[blocoStatus(b)] ?? 3));
+}
+function renderEventCards() {
+  if (!cur) return;
+  const ev = isEventos(cur);
+  $('d-events-wrap').classList.toggle('hidden', !ev);
+  if (!ev) return;
+  const sel = scope === 'event' ? $('f-bloco').value : null;
+  $('d-events').innerHTML = eventOrder(cur).map(b => {
+    const st = blocoStatus(b), recs = registros.filter(r => r.bloco === b.nome && r.resultado !== PRESENCA);
+    const riders = new Set(recs.map(r => fullName(r).toUpperCase())).size;
+    const pill = st === 'Ativo' ? `<span class="bg-emerald-500 text-white px-2 py-0.5 rounded-full text-xs font-black">● ${t('live')}</span>`
+      : st === 'Encerrado' ? `<span class="bg-white/10 px-2 py-0.5 rounded-full text-xs font-black">${t('final')}</span>` : `<span class="bg-amber-400 text-black px-2 py-0.5 rounded-full text-xs font-black">${t('soon')}</span>`;
+    return `<button onclick="pickEvent(this.dataset.ev)" data-ev="${esc(b.nome)}" class="ev-card card p-5 text-left hover:-translate-y-1 transition-all space-y-3 ${sel === b.nome ? 'sel' : ''}">
+      <div class="flex items-start justify-between gap-3">${b.logo ? `<img src="${esc(b.logo)}" class="ev-logo" alt="" onerror="this.remove()">` : `<i class="fa-solid fa-flag-checkered text-3xl" style="color:var(--acc2)"></i>`}${pill}</div>
+      <div class="font-black text-lg head-font leading-tight">${esc(b.nome)}</div>
+      <div class="text-xs text-slate-500 flex justify-between"><span><i class="fa-solid fa-person-biking mr-1"></i>${riders} ${t('riders')}</span><span style="color:var(--acc2)" class="font-bold">${t('seeLeaderboard')} <i class="fa-solid fa-arrow-right"></i></span></div>
+    </button>`;
+  }).join('');
+}
+function pickEvent(name) { scope = 'event'; $('f-bloco').value = name; updateScopeUI(); renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
 function pickMod(id) { $('f-mod').value = id; renderRanking(); $('ranking-block').scrollIntoView({ behavior: 'smooth' }); }
 function setScope(s) { scope = s; updateScopeUI(); renderRanking(); }
 function onBlocoFilter() { renderRanking(); updateScopeUI(); }
@@ -722,7 +764,7 @@ function updateScopeUI() {
   const ev = isEventos(cur), global = ev && scope === 'global', nb = (cur.blocos || []).length;
   $('scope-event').className = 'btn !py-1.5 !rounded-full ' + (global ? 'tab-off' : 'scope-on');
   $('scope-global').className = 'btn !py-1.5 !rounded-full ' + (global ? 'scope-on' : 'tab-off');
-  $('f-bloco').classList.toggle('hidden', global || nb < 2);
+  $('f-bloco').classList.toggle('hidden', ev || global || nb < 2);
   if (global) {
     $('rank-title').textContent = `${t('globalTitle')}${cur.temporada_nome ? ' · ' + cur.temporada_nome : ''}`;
     $('rank-sub').textContent = `${t('globalSub')}${cur.temporada_fim ? ` ${t('until')} ${fmtSeasonEnd(cur)}` : ''}.`;
@@ -746,6 +788,7 @@ function rankingRows(modId, naipe, perfil) {
   return bestPerAthlete(recs, cur, modId);
 }
 function renderRanking() {
+  renderEventCards();
   if (!cur) return;
   const modId = $('f-mod').value, mod = modById(cur, modId);
   $('th-res').textContent = t(mod.tipo);
@@ -791,6 +834,8 @@ function applyTV() {
   if (ev) sub += scope === 'global' ? (cur.temporada_nome ? ` · ${cur.temporada_nome.toUpperCase()}` : '') : (lb ? ` · ${lb.nome.toUpperCase()}` : '');
   else if ((cur.blocos || []).length > 1) { const ab = activeBloco(cur); sub += ab ? ` · ${ab.nome.toUpperCase()}` : ` · ${t('overall')}`; }
   $('tv-sub').textContent = sub;
+  const tvImg = (ev && scope === 'event' && lb?.logo) || cur.imagem_url || '';
+  $('tv-img').src = tvImg; $('tv-img').style.display = tvImg ? '' : 'none';
   $('tv-mod').textContent = ev ? (scope === 'global' ? t('globalTitle') : t('rankTitle')).toUpperCase() : s.mod.nome.toUpperCase();
   $('tv-naipe').textContent = [modsOf(cur).length > 1 && ev ? s.mod.nome : '', s.naipe === 'Todos' ? '' : naipeNome(s.naipe)].filter(Boolean).join(' · ').toUpperCase();
   updateScopeUI(); renderRanking();
@@ -1234,8 +1279,9 @@ function modRowHTML(m = {}) {
 function blocoRowHTML(b = {}) {
   return `<div class="cfg-bloco grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-xl p-3">
     <input class="inp md:col-span-3 b-nome" placeholder="${esc(ta('blocoName'))}" value="${esc(b.nome || '')}" required>
-    <input type="datetime-local" class="inp md:col-span-3 b-ini" value="${esc(b.inicio || '')}" title="${esc(ta('start'))}">
-    <input type="datetime-local" class="inp md:col-span-3 b-fim" value="${esc(b.fim || '')}" title="${esc(ta('end'))}">
+    <input class="inp md:col-span-2 b-logo" placeholder="${esc(ta('eventLogo'))}" value="${esc(b.logo || '')}" title="${esc(ta('eventLogo'))}">
+    <input type="datetime-local" class="inp md:col-span-2 b-ini" value="${esc(b.inicio || '')}" title="${esc(ta('start'))}">
+    <input type="datetime-local" class="inp md:col-span-2 b-fim" value="${esc(b.fim || '')}" title="${esc(ta('end'))}">
     <select class="inp md:col-span-1 b-modo"><option value="auto" ${b.modo !== 'manual' ? 'selected' : ''}>${ta('auto')}</option><option value="manual" ${b.modo === 'manual' ? 'selected' : ''}>${ta('manual')}</option></select>
     <select class="inp md:col-span-1 b-status"><option value="Ativo" ${b.status === 'Ativo' ? 'selected' : ''}>${ta('ativo')}</option><option value="Encerrado" ${b.status !== 'Ativo' ? 'selected' : ''}>${ta('encerrado')}</option></select>
     <button type="button" class="btn btn-red md:col-span-1 justify-center" onclick="this.closest('.cfg-bloco').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
@@ -1275,7 +1321,7 @@ async function saveDesafio(e) {
     while (ids.has(id)) id += '-2'; ids.add(id);
     return { id, nome: r.querySelector('.m-nome').value.trim(), tipo: r.querySelector('.m-tipo').value, descricao: r.querySelector('.m-desc').value.trim(), imagem: r.querySelector('.m-img').value.trim() };
   });
-  const blocos = [...document.querySelectorAll('.cfg-bloco')].map(r => ({ nome: r.querySelector('.b-nome').value.trim(), inicio: r.querySelector('.b-ini').value, fim: r.querySelector('.b-fim').value, modo: r.querySelector('.b-modo').value, status: r.querySelector('.b-status').value }));
+  const blocos = [...document.querySelectorAll('.cfg-bloco')].map(r => ({ nome: r.querySelector('.b-nome').value.trim(), logo: r.querySelector('.b-logo').value.trim() || undefined, inicio: r.querySelector('.b-ini').value, fim: r.querySelector('.b-fim').value, modo: r.querySelector('.b-modo').value, status: r.querySelector('.b-status').value }));
   if (!modalidades.length) return modal(ta('attention'), ta('needModality'), 'error');
   const old = desafios.find(d => d.id === $('cfg-id').value);
   const row = { nome: $('cfg-nome').value.trim(), subtitulo: $('cfg-sub').value.trim() || null, slug: slugify($('cfg-slug').value), local: $('cfg-local').value.trim() || null, descricao: $('cfg-desc').value.trim() || null, logo_url: $('cfg-logo').value.trim() || null, imagem_url: $('cfg-img').value.trim() || null, cor: $('cfg-cor').value, naipes: list($('cfg-naipes').value).map(s => s.toUpperCase()), perfis: list($('cfg-perfis').value), publicado: $('cfg-publicado').checked,
