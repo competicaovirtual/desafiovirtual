@@ -65,6 +65,7 @@ tailwind.config = { theme: { extend: {
   body.dark #brand-mark { background:var(--acc); }
   body.dark .scope-on { background:var(--acc2); color:var(--bg); }
   .scope-on { background:#002B49; color:#fff; }
+  body:not(.dark) .logo-chip { background: var(--chip-bg, #110728); padding: .35rem .6rem; border-radius: .5rem; }
 </style>
 </head>
 <body class="bg-cob-light text-slate-800 min-h-screen flex flex-col font-sans">
@@ -537,6 +538,7 @@ function setBrand(d, publicView = true) {
   applyLang(d ? (d.idioma || 'pt') : 'pt');
   applyTheme(publicView ? d : null);
   const logo = $('brand-logo');
+  logo.classList.toggle('logo-chip', d?.tema?.modo === 'escuro');
   if (d?.logo_url) { logo.src = d.logo_url; logo.classList.remove('hidden'); $('brand-mark').classList.add('hidden'); logo.onerror = () => { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }; }
   else { logo.classList.add('hidden'); $('brand-mark').classList.remove('hidden'); }
   $('brand-mark').textContent = d ? d.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() : 'DV';
