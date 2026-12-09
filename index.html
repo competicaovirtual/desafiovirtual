@@ -561,7 +561,11 @@ function route() {
   ['view-home', 'view-desafio', 'view-admin'].forEach(v => $(v).classList.add('hidden'));
   const on = (id, c) => { const hid = $(id).classList.contains('hidden'); $(id).className = 'btn ' + (c ? 'tab-on' : 'tab-off') + (hid ? ' hidden' : ''); };
   on('nav-home', !p1 || p1 === 'd'); on('nav-rank', p1 === 'ranking'); on('nav-global', p1 === 'global'); on('nav-admin', p1 === 'admin');
-  if (p1 === 'admin') { applyTheme(null); $('view-admin').classList.remove('hidden'); renderAdmin(); return; }
+  if (p1 === 'admin') {
+    $('view-admin').classList.remove('hidden');
+    (async () => { if (!cur) { if (!desafios.length) await loadDesafios(); const pub = desafios.find(d => d.publicado); if (pub) { cur = pub; setBrand(pub, false); } } applyTheme(null); renderAdmin(); })();
+    return;
+  }
   if (p1 === 'd' && p2) { openDesafio(p2); return; }
   openDesafio(null, p1 === 'ranking' ? 'event' : p1 === 'global' ? 'global' : null);
 }
