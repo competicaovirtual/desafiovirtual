@@ -375,7 +375,7 @@ tailwind.config = { theme: { extend: {
       <div id="atab-codes" class="atab-codes hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form class="card p-6 space-y-4" onsubmit="saveCode(event)">
           <h3 class="text-lg font-black text-cob-dark" data-a="codesTitle">Códigos de promotor (sem login)</h3>
-          <div><label class="lbl" data-a="codeLbl">Código</label><input id="c-codigo" class="inp uppercase font-black tracking-widest" required minlength="4" maxlength="20"></div>
+          <div><label class="lbl" data-a="codeLbl">Código</label><div class="flex gap-2"><input id="c-codigo" class="inp uppercase font-black tracking-widest" required minlength="4" maxlength="24" placeholder="COZUMEL-2027"><button type="button" class="btn tab-off border border-slate-200 whitespace-nowrap" onclick="genCode()"><i class="fa-solid fa-wand-magic-sparkles"></i><span data-a="genCode">Gerar</span></button></div></div>
           <div><label class="lbl" id="c-evento-lbl"></label><select id="c-evento" class="inp"></select></div>
           <div><label class="lbl" data-a="userName">Nome</label><input id="c-nome" class="inp"></div>
           <p class="text-xs text-slate-500" data-a="codesHelp"></p>
@@ -516,6 +516,8 @@ const ADM = {
   en: { email:'E-mail', password:'Password', firstAccess:'First access (create password)', forgot:'Forgot password', loginTitle:'Admin', loginHint:'Sign in with your authorized e-mail.', signupTitle:'First access', signupHint:'Create your password (min. 8 characters). You will receive a confirmation e-mail.', resetTitle:'Reset password', resetHint:'We will send you a link to create a new password.', enter:'Sign in', createPass:'Create password', sendLink:'Send link', newPassTitle:'Set a new password', newPassPh:'New password (min. 8 characters)', savePass:'Save password', denied:'This e-mail has no access. Ask the organizer to grant it.', logout:'Sign out', challenge:'Challenge', newChallenge:'New challenge (new client)', tabRegister:'Register', tabRecords:'Records', tabDashboard:'Dashboard', tabUsers:'Access', tabConfig:'Challenge settings', newRecord:'New entry', editRecord:'Edit entry', cancelEdit:'Cancel edit', credential:'Credential', optional:'optional', firstName:'First name', fullName:'Full name', lastName:'Last name', country:'Country', selectCountry:'Select country', category:'Category', profile:'Profile', modality:'Discipline', bloco:'Stage', evento:'Event', blocos:'Stages', eventos:'Events', screenshot:'Result screenshot', inactiveNote:'This event is not active: the entry will be saved as attendance only (not ranked).', forceResult:'Save the result anyway (correction)', notes:'Notes', save:'Save', lastEntries:'Latest entries', searchPh:'Search name, credential or e-mail', allMods:'All disciplines', allBlocos:'All', date:'Date', name:'Name', contact:'Contact', result:'Result', by:'By', byCountry:'By country', byCategory:'By category', reports:'Reports', pdfPodium:'Podium PDF (top 3 per category)', pdfFull:'Full ranking PDF', csvAll:'All records (CSV)', addUser:'Add access', userName:'Name', level:'Level', levelPromoter:'Promoter (register riders only)', levelTotal:'Full access', users:'Access', scope:'Scope', allChallenges:'All challenges', allEventos:'All events', userHelp:'They sign in with this e-mail, using "First access" to create a password.', cfgLive:'Live (the challenge the site shows)', cfgName:'Name', cfgSub:'Subtitle', cfgSlug:'Address (slug)', cfgLocal:'Location', cfgDesc:'Description', cfgLogo:'Logo (file or URL)', cfgImg:'Featured image (file or URL)', cfgColor:'Main color', cfgLang:'Site language', cfgNaipes:'Categories (comma)', cfgPerfis:'Profiles (comma)', cfgFields:'Rider data (besides name)', emailPrivate:'E-mail (private, admin only)', cfgLook:'Look', light:'Light', dark:'Dark', cfgBg:'Background (dark)', cfgAccent:'Button accent', cfgFont:'Heading font (Google Fonts)', cfgBlocoLabel:'Challenge split', optBlocos:'Stages', optEventos:'Events (event + global ranking)', cfgSeason:'Season (global ranking)', cfgSeasonEnd:'Season end', modalities:'Disciplines', blocosHelp:'Automatic: active between start and end. Manual: you switch it on and off.', deleteChallenge:'Delete challenge', saveChallenge:'Save challenge', configTitle:'Challenge settings', newChallengeTitle:'New challenge', participations:'Entries', uniquePeople:'Unique riders', inRanking:'Ranked results', presences:'Attendance only', byBloco:'By stage', byEvento:'By event', ativo:'Active', aguardando:'Upcoming', encerrado:'Closed', manual:'Manual', auto:'Automatic', activation:'Attendance only', success:'Done', error:'Error', attention:'Attention', saved:'Entry saved.', presenceSaved:'Attendance saved.', updated:'Entry updated.', invalidTime:'Invalid time. Use MM:SS.d (e.g. 4:12.3) or HH:MM:SS.', invalidValue:'Invalid value.', deleteRecordQ:'Delete entry?', cannotUndo:'This cannot be undone.', cancel:'Cancel', confirm:'Confirm', ok:'OK', removeUserQ:'Remove access?', levelBadgeTotal:'FULL ACCESS', levelBadgePromoter:'PROMOTER', nothing:'No records.', records:'record(s)', wrongLogin:'Wrong e-mail or password.', notConfirmed:'Confirm your e-mail through the link you received before signing in.', passShort:'The password must have at least 8 characters.', signupOk:'Account created. Confirm through the link sent to your e-mail, then sign in.', resetOk:'If the e-mail is registered, the link was sent.', passUpdated:'Password updated.', userSaved:'Access saved.', needModality:'Add at least one discipline.', dupSlug:'A challenge with this address (slug) already exists.', savedLive:'This is now the challenge the site shows. Any other one went offline.', savedOff:'Challenge saved offline.', deleteChallengeQ:'Delete challenge?', liveTag:'LIVE', offTag:'offline', start:'Start', end:'End', timeLbl:'Time', pointsLbl:'Points', distLbl:'Distance (km)', smaller:'lowest wins', bigger:'highest wins', modName:'Name (e.g. Cycling)', modDesc:'Description', modImg:'Image', blocoName:'Name', camera:'Could not open the camera.', printFail:'Screenshot upload failed: ' }
 };
 ADM_EXTRA.pt.eventLogo = 'Logo do evento (URL, opcional)'; ADM_EXTRA.en.eventLogo = 'Event logo (URL, optional)';
+Object.assign(ADM_EXTRA.pt, { genCode:'Gerar', copyLink:'Copiar link do promotor', linkCopied:'Link copiado. Mande para o promotor: ele abre e já entra no painel.' });
+Object.assign(ADM_EXTRA.en, { genCode:'Generate', copyLink:'Copy promoter link', linkCopied:'Link copied. Send it to the promoter: opening it goes straight into the panel.' });
 Object.assign(ADM.pt, ADM_EXTRA.pt); Object.assign(ADM.en, ADM_EXTRA.en);
 let ALANG = localStorage.getItem('dv_alang') || null;
 const ta = k => (ADM[ALANG || 'pt'] || ADM.pt)[k] ?? ADM.pt[k] ?? k;
@@ -648,11 +650,14 @@ function route() {
     (async () => { if (!cur) { if (!desafios.length) await loadDesafios(); const pub = desafios.find(d => d.publicado); if (pub) { cur = pub; } } if (cur) setBrand(cur); renderAdmin(); })();
     return;
   }
-  if (p1 === 'promoter') { openPromo(); return; }
+  if (p1 === 'promoter') { openPromo(p2 ? decodeURIComponent(p2) : null); return; }
+  if (p1 === 'tv') { $('nav-home').className = 'btn tab-on'; openTVLink(p2 ? decodeURIComponent(p2) : null); return; }
   if (p1 === 'd' && p2) { openDesafio(p2); return; }
   openDesafio(null, p1 === 'ranking' ? 'event' : p1 === 'global' ? 'global' : null);
 }
 window.addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tvRefresh(); });
+window.addEventListener('online', () => tvRefresh());
 
 // ---------- dados ----------
 async function loadDesafios() {
@@ -819,6 +824,27 @@ function tvStates() {
   else if (isEventos(cur)) { const act = activeBlocos(cur); const evs = act.length ? act : [lastBloco(cur)].filter(Boolean); scopes = [...evs.map(b => ({ scope: 'event', ev: b })), { scope: 'global', ev: null }]; }
   return modsOf(cur).flatMap(m => scopes.flatMap(sc => naipes.map(n => ({ mod: m, naipe: n, scope: sc.scope, ev: sc.ev }))));
 }
+// link direto do modo TV (#/tv ou #/tv/<evento>): bom para smart TV, abre já no telão e se atualiza sozinho
+async function openTVLink(evName) {
+  await openDesafio(null);
+  if (!cur) return;
+  if (evName && (cur.blocos || []).some(b => b.nome === evName)) { pickedEvent = evName; scope = 'event'; $('f-bloco').value = evName; } else { pickedEvent = null; }
+  startTV();
+}
+let tvPoll = null, tvReloadAt = 0;
+async function tvRefresh() {
+  if (!cur || !document.body.classList.contains('tv')) return;
+  try {
+    const id = cur.id;
+    const { data } = await sb.from('dv_desafios').select('*').eq('id', id).maybeSingle();
+    if (data) { cur = data; const i = desafios.findIndex(d => d.id === id); if (i >= 0) desafios[i] = data; }
+    const recs = await loadRegistros(id);
+    if (cur?.id === id && Array.isArray(recs)) registros = recs;
+    applyTV();
+  } catch (e) { /* rede instável: tenta de novo no próximo ciclo */ }
+  // recarrega a página inteira de vez em quando (navegadores de TV acumulam memória e perdem conexão)
+  if (Date.now() > tvReloadAt && navigator.onLine !== false) location.reload();
+}
 function startTV() {
   tvOnlyEvent = isEventos(cur) && scope === 'event' && pickedEvent ? pickedEvent : null;
   if (!cur || !tvStates().length) return;
@@ -827,6 +853,9 @@ function startTV() {
   $('tv-logo').src = cur.logo_url || ''; $('tv-img').src = cur.imagem_url || '';
   $('tv-logo').style.display = cur.logo_url ? '' : 'none'; $('tv-img').style.display = cur.imagem_url ? '' : 'none';
   tvIdx = 0; applyTV(); clearInterval(tvTimer); tvTimer = setInterval(() => { tvIdx++; applyTV(); }, 10000);
+  clearInterval(tvPoll); tvPoll = setInterval(tvRefresh, 15000); tvReloadAt = Date.now() + 60 * 60 * 1000;
+  const link = '#/tv' + (tvOnlyEvent ? '/' + encodeURIComponent(tvOnlyEvent) : '');
+  if (location.hash !== link) history.replaceState(null, '', link);
 }
 function applyTV() {
   const st = tvStates(); const s = st[tvIdx % st.length];
@@ -846,7 +875,8 @@ function applyTV() {
   updateScopeUI(); renderRanking();
 }
 function stopTV(silent) {
-  clearInterval(tvTimer); tvTimer = null;
+  clearInterval(tvTimer); tvTimer = null; clearInterval(tvPoll); tvPoll = null;
+  if (!silent && location.hash.startsWith('#/tv')) history.replaceState(null, '', '#/');
   if (!document.body.classList.contains('tv')) return;
   document.body.classList.remove('tv'); $('btn-exit-tv').classList.add('hidden');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1155,7 +1185,7 @@ async function loadCodes() {
   const { data } = await sb.from('dv_promotor_codigos').select('*').eq('desafio_id', d.id).order('created_at');
   const rows = data || [];
   $('c-body').innerHTML = rows.length ? rows.map(c => `<tr><td class="py-2 px-2 font-mono font-black">${esc(c.codigo)}</td><td class="px-2">${esc(c.evento || ta('anyEvent'))}</td><td class="px-2">${esc(c.nome || '')}</td>
-    <td class="px-2 text-right"><button class="text-red-600" onclick="removeCode('${esc(c.codigo)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">${ta('nothing')}</td></tr>`;
+    <td class="px-2 text-right whitespace-nowrap"><button class="mr-3" style="color:var(--acc2)" title="${esc(ta('copyLink'))}" onclick="copyCodeLink('${esc(c.codigo)}')"><i class="fa-solid fa-link"></i></button><button class="text-red-600" onclick="removeCode('${esc(c.codigo)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">${ta('nothing')}</td></tr>`;
 }
 async function saveCode(e) {
   e.preventDefault();
@@ -1164,17 +1194,27 @@ async function saveCode(e) {
   if (error) return modal(ta('error'), error.message, 'error');
   e.target.reset(); loadCodes(); modal(ta('success'), ta('codeSaved'));
 }
+function genCode() {
+  const ev = $('c-evento').value || adminDesafio?.nome || 'EVENT';
+  const base = ev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(w => !/^(IRONMAN|THE|DE|DA|DO)$/.test(w)).join('').slice(0, 10) || 'EVENT';
+  $('c-codigo').value = `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
+}
+async function copyCodeLink(code) {
+  const url = location.origin + location.pathname + '#/promoter/' + encodeURIComponent(code);
+  try { await navigator.clipboard.writeText(url); modal(ta('success'), ta('linkCopied') + '\n' + url); } catch { modal(ta('copyLink'), url); }
+}
 function removeCode(code) {
   confirmBox(ta('removeCodeQ'), code, async () => { const { error } = await sb.from('dv_promotor_codigos').delete().eq('codigo', code); if (error) modal(ta('error'), error.message, 'error'); loadCodes(); });
 }
 
 // ---------- painel do promotor (sem login) ----------
 let promo = null, promoRecs = [];
-async function openPromo() {
+async function openPromo(codeFromLink) {
   if (!desafios.length) await loadDesafios();
   const pub = desafios.find(d => d.publicado);
   if (pub) { cur = pub; setBrand(pub); }
   $('view-promo').classList.remove('hidden');
+  if (codeFromLink) { await promoCheck(codeFromLink, true); history.replaceState(null, '', '#/promoter'); }
   const saved = localStorage.getItem('dv_promo_code');
   if (saved && !promo) await promoCheck(saved, true);
   promoShow();
