@@ -207,6 +207,7 @@ tailwind.config = { theme: { extend: {
           <div class="pf-sobrenome"><label class="lbl" data-t="pLastName">Sobrenome</label><input id="pf-sobrenome" class="inp"></div>
           <div class="pf-pais"><label class="lbl" data-t="pCountry">País</label><select id="pf-pais" class="inp"></select></div>
           <div class="pf-email"><label class="lbl" data-t="pEmail">E-mail</label><input id="pf-email" type="email" class="inp"></div>
+          <div class="pf-idade"><label class="lbl" data-t="pAge">Idade</label><input id="pf-idade" type="number" min="3" max="110" inputmode="numeric" class="inp"></div>
           <div><label class="lbl" data-t="pCategory">Naipe</label><select id="pf-naipe" class="inp"></select></div>
           <div id="pf-bloco-wrap"><label class="lbl" data-t="pEvent">Evento</label><select id="pf-bloco" class="inp"></select></div>
           <div id="pf-mod-wrap"><label class="lbl" data-t="pModality">Modalidade</label><select id="pf-mod" class="inp" onchange="promoResField()"></select></div>
@@ -304,6 +305,7 @@ tailwind.config = { theme: { extend: {
             <div class="campo-sobrenome"><label class="lbl" data-a="lastName">Sobrenome</label><input id="rec-sobrenome" class="inp uppercase"></div>
             <div class="campo-pais"><label class="lbl" data-a="country">País</label><select id="rec-pais" class="inp"></select></div>
             <div class="campo-email"><label class="lbl" data-a="email">E-mail</label><input id="rec-email" type="email" class="inp" autocomplete="off"></div>
+            <div class="campo-idade"><label class="lbl" data-a="age">Idade</label><input id="rec-idade" type="number" min="3" max="110" inputmode="numeric" class="inp"></div>
             <div><label class="lbl" data-a="category">Naipe</label><select id="rec-naipe" class="inp"></select></div>
             <div id="rec-perfil-wrap"><label class="lbl" data-a="profile">Perfil</label><select id="rec-perfil" class="inp"></select></div>
             <div id="rec-mod-wrap"><label class="lbl" data-a="modality">Modalidade</label><select id="rec-mod" class="inp" onchange="updateRecResultField()"></select></div>
@@ -359,6 +361,7 @@ tailwind.config = { theme: { extend: {
           <div class="card p-6"><h4 class="font-black text-cob-dark mb-3" id="ch-bloco-title"></h4><canvas id="ch-bloco" height="220"></canvas></div>
           <div class="card p-6"><h4 class="font-black text-cob-dark mb-3" data-a="byCountry">Por país</h4><canvas id="ch-pais" height="220"></canvas></div>
           <div class="card p-6"><h4 class="font-black text-cob-dark mb-3" data-a="byCategory">Por naipe</h4><canvas id="ch-naipe" height="220"></canvas></div>
+          <div class="card p-6"><h4 class="font-black text-cob-dark mb-3" data-a="byAge">Por faixa etária</h4><canvas id="ch-idade" height="220"></canvas></div>
           <div class="card p-6 space-y-3">
             <h4 class="font-black text-cob-dark" data-a="reports">Relatórios</h4>
             <button class="btn btn-pri w-full justify-center" onclick="pdfRanking(3)"><i class="fa-solid fa-medal"></i><span data-a="pdfPodium">PDF pódio</span></button>
@@ -451,6 +454,7 @@ tailwind.config = { theme: { extend: {
             <div class="flex flex-wrap gap-4 text-sm font-semibold">
               <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="sobrenome"> <span data-a="lastName">Sobrenome</span></label>
               <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="pais"> <span data-a="country">País</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="idade"> <span data-a="agePrivate">Idade (faixa etária)</span></label>
               <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="email"> <span data-a="emailPrivate">E-mail (privado)</span></label>
               <label class="flex items-center gap-2"><input type="checkbox" class="cfg-campo" value="credencial"> <span data-a="credential">Credencial</span></label>
             </div></div>
@@ -535,6 +539,7 @@ const I18N = {
 let LANG = 'pt';
 const t = k => (I18N[LANG] || I18N.pt)[k] ?? I18N.pt[k] ?? k;
 const naipeNome = n => (I18N[LANG] || I18N.pt)[n] || n;
+Object.assign(I18N.pt, { pAge:'Idade' }); Object.assign(I18N.en, { pAge:'Age' }); Object.assign(I18N.es, { pAge:'Edad' });
 Object.assign(I18N.pt, { eventsTitle:'Eventos', riders:'atletas', seeLeaderboard:'Ver ranking', final:'Encerrado', soon:'Em breve' });
 Object.assign(I18N.en, { eventsTitle:'Events', riders:'riders', seeLeaderboard:'Leaderboard', final:'Final', soon:'Coming soon' });
 Object.assign(I18N.es, { eventsTitle:'Eventos', riders:'atletas', seeLeaderboard:'Ver clasificación', final:'Finalizado', soon:'Próximamente' });
@@ -554,6 +559,8 @@ const ADM = {
   en: { email:'E-mail', password:'Password', firstAccess:'First access (create password)', forgot:'Forgot password', loginTitle:'Admin', loginHint:'Sign in with your authorized e-mail.', signupTitle:'First access', signupHint:'Create your password (min. 8 characters). You will receive a confirmation e-mail.', resetTitle:'Reset password', resetHint:'We will send you a link to create a new password.', enter:'Sign in', createPass:'Create password', sendLink:'Send link', newPassTitle:'Set a new password', newPassPh:'New password (min. 8 characters)', savePass:'Save password', denied:'This e-mail has no access. Ask the organizer to grant it.', logout:'Sign out', challenge:'Challenge', newChallenge:'New challenge (new client)', tabRegister:'Register', tabRecords:'Records', tabDashboard:'Dashboard', tabUsers:'Access', tabConfig:'Challenge settings', newRecord:'New entry', editRecord:'Edit entry', cancelEdit:'Cancel edit', credential:'Credential', optional:'optional', firstName:'First name', fullName:'Full name', lastName:'Last name', country:'Country', selectCountry:'Select country', category:'Category', profile:'Profile', modality:'Discipline', bloco:'Stage', evento:'Event', blocos:'Stages', eventos:'Events', screenshot:'Result screenshot', inactiveNote:'This event is not active: the entry will be saved as attendance only (not ranked).', forceResult:'Save the result anyway (correction)', notes:'Notes', save:'Save', lastEntries:'Latest entries', searchPh:'Search name, credential or e-mail', allMods:'All disciplines', allBlocos:'All', date:'Date', name:'Name', contact:'Contact', result:'Result', by:'By', byCountry:'By country', byCategory:'By category', reports:'Reports', pdfPodium:'Podium PDF (top 3 per category)', pdfFull:'Full ranking PDF', csvAll:'All records (CSV)', addUser:'Add access', userName:'Name', level:'Level', levelPromoter:'Promoter (register riders only)', levelTotal:'Full access', users:'Access', scope:'Scope', allChallenges:'All challenges', allEventos:'All events', userHelp:'They sign in with this e-mail, using "First access" to create a password.', cfgLive:'Live (the challenge the site shows)', cfgName:'Name', cfgSub:'Subtitle', cfgSlug:'Address (slug)', cfgLocal:'Location', cfgDesc:'Description', cfgLogo:'Logo (file or URL)', cfgImg:'Featured image (file or URL)', cfgColor:'Main color', cfgLang:'Site language', cfgNaipes:'Categories (comma)', cfgPerfis:'Profiles (comma)', cfgFields:'Rider data (besides name)', emailPrivate:'E-mail (private, admin only)', cfgLook:'Look', light:'Light', dark:'Dark', cfgBg:'Background (dark)', cfgAccent:'Button accent', cfgFont:'Heading font (Google Fonts)', cfgBlocoLabel:'Challenge split', optBlocos:'Stages', optEventos:'Events (event + global ranking)', cfgSeason:'Season (global ranking)', cfgSeasonEnd:'Season end', modalities:'Disciplines', blocosHelp:'Automatic: active between start and end. Manual: you switch it on and off.', deleteChallenge:'Delete challenge', saveChallenge:'Save challenge', configTitle:'Challenge settings', newChallengeTitle:'New challenge', participations:'Entries', uniquePeople:'Unique riders', inRanking:'Ranked results', presences:'Attendance only', byBloco:'By stage', byEvento:'By event', ativo:'Active', aguardando:'Upcoming', encerrado:'Closed', manual:'Manual', auto:'Automatic', activation:'Attendance only', success:'Done', error:'Error', attention:'Attention', saved:'Entry saved.', presenceSaved:'Attendance saved.', updated:'Entry updated.', invalidTime:'Invalid time. Use MM:SS.d (e.g. 4:12.3) or HH:MM:SS.', invalidValue:'Invalid value.', deleteRecordQ:'Delete entry?', cannotUndo:'This cannot be undone.', cancel:'Cancel', confirm:'Confirm', ok:'OK', removeUserQ:'Remove access?', levelBadgeTotal:'FULL ACCESS', levelBadgePromoter:'PROMOTER', nothing:'No records.', records:'record(s)', wrongLogin:'Wrong e-mail or password.', notConfirmed:'Confirm your e-mail through the link you received before signing in.', passShort:'The password must have at least 8 characters.', signupOk:'Account created. Confirm through the link sent to your e-mail, then sign in.', resetOk:'If the e-mail is registered, the link was sent.', passUpdated:'Password updated.', userSaved:'Access saved.', needModality:'Add at least one discipline.', dupSlug:'A challenge with this address (slug) already exists.', savedLive:'This is now the challenge the site shows. Any other one went offline.', savedOff:'Challenge saved offline.', deleteChallengeQ:'Delete challenge?', liveTag:'LIVE', offTag:'offline', start:'Start', end:'End', timeLbl:'Time', pointsLbl:'Points', distLbl:'Distance (km)', smaller:'lowest wins', bigger:'highest wins', modName:'Name (e.g. Cycling)', modDesc:'Description', modImg:'Image', blocoName:'Name', camera:'Could not open the camera.', printFail:'Screenshot upload failed: ' }
 };
 ADM_EXTRA.pt.eventLogo = 'Logo do evento (URL, opcional)'; ADM_EXTRA.en.eventLogo = 'Event logo (URL, optional)';
+Object.assign(ADM_EXTRA.pt, { age:'Idade', agePrivate:'Idade (faixa etária, privada)', byAge:'Por faixa etária (pessoas)', ageUnknown:'Sem idade' });
+Object.assign(ADM_EXTRA.en, { age:'Age', agePrivate:'Age (age group, private)', byAge:'By age group (people)', ageUnknown:'No age' });
 Object.assign(ADM_EXTRA.pt, { subMaster:'Evento master', subPickMaster:'Escolha o evento master', subNeedMaster:'Escolha acima o evento master deste subevento. Se ele ainda não existe, crie e salve primeiro em "Novo evento master".' });
 Object.assign(ADM_EXTRA.en, { subMaster:'Master event', subPickMaster:'Choose the master event', subNeedMaster:'Choose above the master event this sub-event belongs to. If it does not exist yet, create and save it first with "New master event".' });
 Object.assign(ADM_EXTRA.pt, { tabSubs:'Subeventos', tabConfig:'Configurar evento master', challenge:'Evento master', newChallenge:'Novo evento master', evento:'Subevento', eventos:'Subeventos', subName:'Nome do subevento', subStatus:'Status', subLive:'Ao vivo', subDone:'Encerrado', subAdd:'Novo subevento', subEdit:'Editar subevento', subList:'Subeventos de', subHelp:'Cada subevento vira um card na página inicial do evento master, com ranking próprio. O ranking global soma todos.', subDup:'Já existe um subevento com esse nome.', subSaved:'Subevento salvo.', subRemoveQ:'Remover subevento?', subRemoveMsg:'Os resultados já lançados nele continuam guardados.', subRiders:'atletas', subEditBtn:'Editar', subToggleLive:'Colocar ao vivo', subToggleDone:'Encerrar' });
@@ -1030,7 +1037,8 @@ function setupRecForm() {
   const d = adminDesafio; if (!d) return;
   const campos = camposOf(d);
   $('rec-cred-wrap').classList.toggle('hidden', !campos.includes('credencial'));
-  ['sobrenome', 'pais', 'email'].forEach(c => document.querySelector('.campo-' + c).classList.toggle('hidden', !campos.includes(c)));
+  ['sobrenome', 'pais', 'email', 'idade'].forEach(c => document.querySelector('.campo-' + c).classList.toggle('hidden', !campos.includes(c)));
+  $('rec-idade').required = campos.includes('idade');
   $('rec-atleta-lbl').textContent = campos.includes('sobrenome') ? ta('firstName') : ta('fullName');
   $('rec-pais').required = campos.includes('pais'); $('rec-sobrenome').required = campos.includes('sobrenome'); $('rec-email').required = campos.includes('email');
   const loc = ALANG === 'en' ? 'en' : 'pt-BR';
@@ -1084,6 +1092,7 @@ function autofillAthlete() {
   if (r.sobrenome && !$('rec-sobrenome').value) $('rec-sobrenome').value = r.sobrenome;
   if (r.pais && !$('rec-pais').value) $('rec-pais').value = r.pais;
   if (r.email && !$('rec-email').value) $('rec-email').value = r.email;
+  if (r.idade && !$('rec-idade').value) $('rec-idade').value = r.idade;
 }
 function renderBlocosStatus() {
   const bl = adminDesafio?.blocos || [];
@@ -1118,7 +1127,7 @@ async function saveRecord(e) {
       if (up.error) throw new Error(ta('printFail') + up.error.message);
       print_path = path;
     }
-    const row = { desafio_id: d.id, credencial: $('rec-cred').value.trim() || null, atleta: $('rec-atleta').value.trim().toUpperCase(), sobrenome: $('rec-sobrenome').value.trim().toUpperCase() || null, pais: $('rec-pais').value || null, email: $('rec-email').value.trim().toLowerCase() || null, naipe: $('rec-naipe').value, perfil: $('rec-perfil').value || null, modalidade: modId, bloco: $('rec-bloco').value, resultado, valor, observacao: $('rec-obs').value.trim() || null };
+    const row = { desafio_id: d.id, credencial: $('rec-cred').value.trim() || null, atleta: $('rec-atleta').value.trim().toUpperCase(), sobrenome: $('rec-sobrenome').value.trim().toUpperCase() || null, pais: $('rec-pais').value || null, email: $('rec-email').value.trim().toLowerCase() || null, idade: parseInt($('rec-idade').value, 10) || null, naipe: $('rec-naipe').value, perfil: $('rec-perfil').value || null, modalidade: modId, bloco: $('rec-bloco').value, resultado, valor, observacao: $('rec-obs').value.trim() || null };
     if (print_path) row.print_path = print_path;
     const id = $('rec-id').value;
     const { error } = id ? await sb.from('dv_registros').update(row).eq('id', id) : await sb.from('dv_registros').insert(row);
@@ -1133,7 +1142,7 @@ function editRecord(id) {
   const r = registros.find(x => String(x.id) === String(id)); if (!r) return;
   switchATab('lancar');
   $('rec-id').value = r.id; $('rec-cred').value = r.credencial || ''; $('rec-atleta').value = r.atleta;
-  $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || '';
+  $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || ''; $('rec-idade').value = r.idade || '';
   $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil || ''; $('rec-mod').value = r.modalidade;
   if (![...$('rec-bloco').options].some(o => o.value === r.bloco)) $('rec-bloco').insertAdjacentHTML('beforeend', `<option value="${esc(r.bloco)}">${esc(r.bloco)}</option>`);
   $('rec-bloco').value = r.bloco; $('rec-obs').value = r.observacao || '';
@@ -1175,8 +1184,8 @@ function renderAdminRecords() {
 }
 function exportCSV() {
   const d = adminDesafio; if (!d) return;
-  const head = ['date', 'first_name', 'last_name', 'country', 'email', 'credential', 'category', 'profile', 'discipline', isEventos(d) ? 'event' : 'stage', 'result', 'notes', 'registered_by', 'screenshot'];
-  const lines = [head.join(';'), ...registros.map(r => [fmtDate(r.created_at), r.atleta, r.sobrenome || '', r.pais ? countryName(r.pais, 'en') : '', r.email || '', r.credencial || '', r.naipe || '', r.perfil || '', modById(d, r.modalidade).nome, r.bloco || '', r.resultado || '', r.observacao || '', r.created_by || '', printUrl(r.print_path)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))];
+  const head = ['date', 'first_name', 'last_name', 'country', 'email', 'age', 'age_group', 'credential', 'category', 'profile', 'discipline', isEventos(d) ? 'event' : 'stage', 'result', 'notes', 'registered_by', 'screenshot'];
+  const lines = [head.join(';'), ...registros.map(r => [fmtDate(r.created_at), r.atleta, r.sobrenome || '', r.pais ? countryName(r.pais, 'en') : '', r.email || '', r.idade || '', ageBand(r.idade), r.credencial || '', r.naipe || '', r.perfil || '', modById(d, r.modalidade).nome, r.bloco || '', r.resultado || '', r.observacao || '', r.created_by || '', printUrl(r.print_path)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `${d.slug}.csv`; a.click();
@@ -1199,7 +1208,15 @@ function renderPainel() {
   drawBar('ch-bloco', countBy(registros, r => r.bloco));
   drawBar('ch-pais', countBy(registros, r => r.pais ? countryName(r.pais, loc) : '-'));
   drawBar('ch-naipe', countBy(registros, r => (I18N[ALANG] || I18N.pt)[r.naipe] || r.naipe));
+  // faixas etárias (uma pessoa conta uma vez)
+  const people = new Map(); registros.forEach(r => { const k = (r.email || fullName(r)).toUpperCase(); if (!people.has(k) || (r.idade && !people.get(k).idade)) people.set(k, r); });
+  const bands = AGE_BANDS.reduce((o, b) => (o[b[0]] = 0, o), {}); bands[ta('ageUnknown')] = 0;
+  people.forEach(r => { const b = AGE_BANDS.find(x => r.idade && r.idade >= x[1] && r.idade <= x[2]); bands[b ? b[0] : ta('ageUnknown')]++; });
+  if (!bands[ta('ageUnknown')]) delete bands[ta('ageUnknown')];
+  drawBar('ch-idade', bands);
 }
+const AGE_BANDS = [['≤17', 0, 17], ['18–24', 18, 24], ['25–34', 25, 34], ['35–44', 35, 44], ['45–54', 45, 54], ['55+', 55, 200]];
+function ageBand(n) { const b = AGE_BANDS.find(x => n && n >= x[1] && n <= x[2]); return b ? b[0] : ''; }
 function pdfRanking(top) {
   const d = adminDesafio; if (!d) return;
   const { jsPDF } = window.jspdf; const doc = new jsPDF();
@@ -1341,7 +1358,8 @@ function promoShow() {
   $('promo-gate').classList.toggle('hidden', !!d); $('promo-panel').classList.toggle('hidden', !d);
   if (!d) return;
   const campos = camposOf(d);
-  ['sobrenome', 'pais', 'email'].forEach(c => document.querySelector('.pf-' + c).classList.toggle('hidden', !campos.includes(c)));
+  ['sobrenome', 'pais', 'email', 'idade'].forEach(c => document.querySelector('.pf-' + c).classList.toggle('hidden', !campos.includes(c)));
+  $('pf-idade').required = campos.includes('idade');
   $('pf-sobrenome').required = campos.includes('sobrenome'); $('pf-pais').required = campos.includes('pais'); $('pf-email').required = campos.includes('email');
   $('pf-atleta-lbl').textContent = campos.includes('sobrenome') ? t('pFirstName') : t('pFullName');
   const loc = t('locale');
@@ -1373,7 +1391,7 @@ async function promoSave(e) {
   const modId = $('pf-mod').value, tipo = modById(d, modId).tipo, raw = $('pf-res').value.trim();
   const valor = parseResult(raw, tipo);
   if (valor == null) return modal(t('pError').replace(/: $/, ''), tipo === 'tempo' ? t('pBadTime') : t('pBadValue'), 'error');
-  const p = { atleta: $('pf-atleta').value.trim().toUpperCase(), sobrenome: $('pf-sobrenome').value.trim().toUpperCase(), pais: $('pf-pais').value, email: $('pf-email').value.trim().toLowerCase(),
+  const p = { atleta: $('pf-atleta').value.trim().toUpperCase(), sobrenome: $('pf-sobrenome').value.trim().toUpperCase(), pais: $('pf-pais').value, email: $('pf-email').value.trim().toLowerCase(), idade: $('pf-idade').value.trim(),
     naipe: $('pf-naipe').value, perfil: (d.perfis || [])[0] || '', modalidade: modId, bloco: $('pf-bloco').value, resultado: tipo === 'tempo' ? raw : String(valor), valor: String(valor) };
   $('pf-save').disabled = true;
   const { error } = await sb.rpc('dv_promotor_inserir', { p_codigo: promo.codigo, p });
@@ -1508,7 +1526,7 @@ function openScanner() {
   scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 160 } }, txt => {
     $('rec-cred').value = txt.trim(); closeScanner();
     const r = registros.find(x => x.credencial === txt.trim());
-    if (r) { $('rec-atleta').value = r.atleta; $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || ''; $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil || ''; }
+    if (r) { $('rec-atleta').value = r.atleta; $('rec-sobrenome').value = r.sobrenome || ''; $('rec-pais').value = r.pais || ''; $('rec-email').value = r.email || ''; $('rec-idade').value = r.idade || ''; $('rec-naipe').value = r.naipe; $('rec-perfil').value = r.perfil || ''; }
   }).catch(() => { closeScanner(); modal(ta('error'), ta('camera'), 'error'); });
 }
 function closeScanner() {
